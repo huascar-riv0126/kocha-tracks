@@ -1,6 +1,6 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { BrandComponent } from '../../shared/brand/brand';
 import { UserService } from '../../user/user-service';
 import { Router } from '@angular/router';
@@ -19,7 +19,7 @@ const EMAIL_PATTERN = /^[^\s@]{6,}@[^\s@]+\.[^\s@]{2,}$/;
 
 @Component({
   selector: 'app-sign-up',
-  imports: [RouterLink, GetStringsPipe, BrandComponent],
+  imports: [RouterLink, TranslocoPipe, BrandComponent],
   templateUrl: './sign-up.html',
 })
 export class SignUp {

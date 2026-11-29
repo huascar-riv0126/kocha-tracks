@@ -11,17 +11,17 @@
         <svg class="h-16 w-16 text-green-500 mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <h2 class="text-2xl font-bold text-txt-primary">{{ 'auth.signup.successTitle' | getStrings }}</h2>
-        <p class="mt-2 text-sm text-txt-secondary">{{ 'auth.signup.successSub' | getStrings }}</p>
+        <h2 class="text-2xl font-bold text-txt-primary">{{ 'auth.signup.successTitle' | transloco }}</h2>
+        <p class="mt-2 text-sm text-txt-secondary">{{ 'auth.signup.successSub' | transloco }}</p>
       </div>
     </div>
     }
     <h1 class="mt-6 text-2xl font-bold text-txt-primary">
-      {{ 'auth.signup.title' | getStrings }}
+      {{ 'auth.signup.title' | transloco }}
     </h1>
 
     <p class="mt-2 text-sm text-txt-secondary">
-      {{ 'auth.signup.subtitle' | getStrings }}
+      {{ 'auth.signup.subtitle' | transloco }}
     </p>
 
     <form
@@ -36,7 +36,7 @@
           for="signup-username"
           class="mb-2 block text-sm font-medium text-txt-primary"
         >
-          {{ 'auth.signup.username.label' | getStrings }}
+          {{ 'auth.signup.username.label' | transloco }}
         </label>
 
         <input
@@ -44,7 +44,7 @@
           name="username"
           type="text"
           autocomplete="username"
-          [placeholder]="'auth.signup.username.placeholder' | getStrings"
+          [placeholder]="'auth.signup.username.placeholder' | transloco"
           [value]="username()"
           (input)="onUsernameInput($event)"
           (blur)="touch('username')"
@@ -62,7 +62,7 @@
             class="mt-1.5 text-xs text-status-danger-500"
             data-testid="signup-username-error"
           >
-            {{ error | getStrings }}
+            {{ error | transloco }}
           </p>
         }
       </div>
@@ -73,7 +73,7 @@
           for="signup-email"
           class="mb-2 block text-sm font-medium text-txt-primary"
         >
-          {{ 'auth.signup.email.label' | getStrings }}
+          {{ 'auth.signup.email.label' | transloco }}
         </label>
 
         <input
@@ -81,7 +81,7 @@
           name="email"
           type="email"
           autocomplete="email"
-          [placeholder]="'auth.signup.email.placeholder' | getStrings"
+          [placeholder]="'auth.signup.email.placeholder' | transloco"
           [value]="email()"
           (input)="onEmailInput($event)"
           (blur)="touch('email')"
@@ -99,7 +99,7 @@
             class="mt-1.5 text-xs text-status-danger-500"
             data-testid="signup-email-error"
           >
-            {{ error | getStrings }}
+            {{ error | transloco }}
           </p>
         }
       </div>
@@ -110,7 +110,7 @@
           for="signup-password"
           class="mb-2 block text-sm font-medium text-txt-primary"
         >
-          {{ 'auth.signup.password.label' | getStrings }}
+          {{ 'auth.signup.password.label' | transloco }}
         </label>
 
         <div class="relative">
@@ -119,7 +119,7 @@
             name="password"
             autocomplete="new-password"
             [type]="showPassword() ? 'text' : 'password'"
-            [placeholder]="'auth.signup.password.placeholder' | getStrings"
+            [placeholder]="'auth.signup.password.placeholder' | transloco"
             [value]="password()"
             (input)="onPasswordInput($event)"
             (blur)="touch('password')"
@@ -136,7 +136,7 @@
             [attr.aria-label]="
               (showPassword()
                 ? 'auth.signup.password.hide'
-                : 'auth.signup.password.show') | getStrings
+                : 'auth.signup.password.show') | transloco
             "
             [attr.aria-pressed]="showPassword()"
             class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer border-0 bg-transparent text-txt-secondary"
@@ -185,7 +185,7 @@
             class="mt-1.5 text-xs text-status-danger-500"
             data-testid="signup-password-error"
           >
-            {{ error | getStrings }}
+            {{ error | transloco }}
           </p>
         }
       </div>
@@ -196,7 +196,7 @@
           for="signup-confirm"
           class="mb-2 block text-sm font-medium text-txt-primary"
         >
-          {{ 'auth.signup.confirm.label' | getStrings }}
+          {{ 'auth.signup.confirm.label' | transloco }}
         </label>
 
         <div class="relative">
@@ -205,7 +205,7 @@
             name="confirmPassword"
             type="password"
             autocomplete="new-password"
-            [placeholder]="'auth.signup.password.placeholder' | getStrings"
+            [placeholder]="'auth.signup.password.placeholder' | transloco"
             [value]="confirmPassword()"
             (input)="onConfirmPasswordInput($event)"
             (blur)="touch('confirmPassword')"
@@ -223,7 +223,7 @@
           @if (confirmStatus() === 'match') {
             <span
               role="img"
-              [attr.aria-label]="'auth.signup.confirm.match' | getStrings"
+              [attr.aria-label]="'auth.signup.confirm.match' | transloco"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-status-success-500"
               data-testid="signup-confirm-match"
             >
@@ -244,7 +244,7 @@
           } @else if (confirmStatus() === 'mismatch') {
             <span
               role="img"
-              [attr.aria-label]="'auth.signup.confirm.mismatch' | getStrings"
+              [attr.aria-label]="'auth.signup.confirm.mismatch' | transloco"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-status-danger-500"
               data-testid="signup-confirm-mismatch"
             >
@@ -273,7 +273,7 @@
             class="mt-1.5 text-xs text-status-danger-500"
             data-testid="signup-confirm-error"
           >
-            {{ error | getStrings }}
+            {{ error | transloco }}
           </p>
         }
       </div>
@@ -309,25 +309,25 @@
           </span>
 
           <label for="signup-terms" class="cursor-pointer">
-            {{ 'auth.signup.terms.prefix' | getStrings }}
+            {{ 'auth.signup.terms.prefix' | transloco }}
           </label>
 
           <a
             routerLink="/en-construccion"
             class="font-medium text-interactive-cta underline hover:text-interactive-cta-hover"
           >
-            {{ 'auth.signup.terms.link' | getStrings }}
+            {{ 'auth.signup.terms.link' | transloco }}
           </a>
 
           <span>
-            {{ 'auth.signup.terms.and' | getStrings }}
+            {{ 'auth.signup.terms.and' | transloco }}
           </span>
 
           <a
             routerLink="/en-construccion"
             class="font-medium text-interactive-cta underline hover:text-interactive-cta-hover"
           >
-            {{ 'auth.signup.privacy.link' | getStrings }}
+            {{ 'auth.signup.privacy.link' | transloco }}
           </a>
         </div>
 
@@ -338,7 +338,7 @@
             class="mt-1.5 text-xs text-status-danger-500"
             data-testid="signup-terms-error"
           >
-            {{ error | getStrings }}
+            {{ error | transloco }}
           </p>
         }
       </div>
@@ -346,7 +346,7 @@
       <!-- Mensaje de error general (Ej. Usuario ya existe) -->
       @if (registerError(); as errorMsg) {
         <div class="rounded-md border border-status-danger-500/20 bg-status-danger-500/10 p-3 text-center text-sm text-status-danger-500 mb-4">
-          {{ errorMsg | getStrings }}
+          {{ errorMsg | transloco }}
         </div>
       }
 
@@ -362,21 +362,21 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          {{ 'auth.signup.loading' | getStrings }}
+          {{ 'auth.signup.loading' | transloco }}
         } @else {
-          {{ 'auth.signup.submit' | getStrings }}
+          {{ 'auth.signup.submit' | transloco }}
         }
       </button>
 
       <p class="text-center text-sm text-txt-secondary">
-        {{ 'auth.signup.has.account' | getStrings }}
+        {{ 'auth.signup.has.account' | transloco }}
 
         <a
           routerLink="/login"
           class="font-medium text-interactive-cta underline hover:text-interactive-cta-hover"
           data-testid="signup-login-link"
         >
-          {{ 'auth.signup.signin' | getStrings }}
+          {{ 'auth.signup.signin' | transloco }}
         </a>
       </p>
     </form>

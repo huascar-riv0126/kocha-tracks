@@ -2,7 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 export interface UserProfileData {
   username: string;
@@ -18,7 +18,7 @@ export interface UserNotificationPreferences {
 @Component({
   selector: 'app-profile-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, GetStringsPipe],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './profile-page.html',
   styleUrls: ['./profile-page.scss']
 })

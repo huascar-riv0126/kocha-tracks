@@ -10,7 +10,7 @@
         </svg>
     </div>
     <h1 class="text-xl font-bold text-(--color-txt-primary) m-0">
-        {{ 'brand' | getStrings }}
+        {{ 'brand' | transloco }}
     </h1>
     </header>
 
@@ -19,17 +19,17 @@
       <!-- Columna Izquierda: Información del perfil -->
       <section class="flex flex-col">
         <h2 class="text-lg font-bold text-(--color-txt-primary) mb-4">
-          {{ 'profile.info.title' | getStrings }}
+          {{ 'profile.info.title' | transloco }}
         </h2>
 
         <!-- Banner Slider 'Editando' -->
         <div class="flex justify-between items-center border border-(--color-border-default) rounded-lg p-3.5 sm:p-4 mb-6">
           <div class="flex flex-col pr-4">
             <span class="text-sm font-semibold text-(--color-txt-primary)">
-              {{ 'profile.editing.title' | getStrings }}
+              {{ 'profile.editing.title' | transloco }}
             </span>
             <span class="text-xs text-(--color-txt-secondary)">
-              {{ 'profile.editing.desc' | getStrings }}
+              {{ 'profile.editing.desc' | transloco }}
             </span>
           </div>
           
@@ -47,7 +47,7 @@
         <!-- Imagen de Perfil -->
         <div class="mb-5">
           <span class="block text-xs font-semibold text-(--color-txt-primary) mb-2">
-            {{ 'profile.avatar.label' | getStrings }}
+            {{ 'profile.avatar.label' | transloco }}
           </span>
           <div class="w-14 h-14 rounded-full bg-(--color-brand-primary-50) flex items-center justify-center">
             <svg class="w-7 h-7 text-(--color-brand-primary-500)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -61,7 +61,7 @@
         <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" class="flex flex-col gap-4">
           <div class="flex flex-col gap-1.5">
             <label for="usernameInput" class="text-xs font-semibold text-(--color-txt-primary)">
-              {{ 'profile.username.label' | getStrings }}
+              {{ 'profile.username.label' | transloco }}
             </label>
             <input 
               id="usernameInput"
@@ -75,7 +75,7 @@
 
           <div class="flex flex-col gap-1.5">
             <label for="emailInput" class="text-xs font-semibold text-(--color-txt-primary)">
-              {{ 'profile.email.label' | getStrings }}
+              {{ 'profile.email.label' | transloco }}
             </label>
             <input 
               id="emailInput"
@@ -92,7 +92,7 @@
             type="submit" 
             class="w-full mt-2 py-3 px-4 bg-(--color-interactive-cta) hover:bg-(--color-interactive-cta-hover) disabled:opacity-50 text-white font-semibold text-sm rounded-md transition-colors cursor-pointer disabled:cursor-not-allowed"
             [disabled]="profileForm.invalid">
-            {{ 'profile.btn.save_changes' | getStrings }}
+            {{ 'profile.btn.save_changes' | transloco }}
           </button>
         </form>
       </section>
@@ -103,7 +103,7 @@
         <!-- Tarjeta: Seguridad -->
         <section class="border border-(--color-border-default) rounded-lg p-5 bg-(--color-surface)">
           <h3 class="text-base font-bold text-(--color-txt-primary) mb-4">
-            {{ 'profile.security.title' | getStrings }}
+            {{ 'profile.security.title' | transloco }}
           </h3>
           <button 
             type="button" 
@@ -113,24 +113,24 @@
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-            {{ 'profile.security.change_password' | getStrings }}
+            {{ 'profile.security.change_password' | transloco }}
           </button>
         </section>
 
         <!-- Tarjeta: Notificaciones -->
         <section class="border border-(--color-border-default) rounded-lg p-5 bg-(--color-surface)" [formGroup]="notificationForm">
           <h3 class="text-base font-bold text-(--color-txt-primary) mb-4">
-            {{ 'profile.notifications.title' | getStrings }}
+            {{ 'profile.notifications.title' | transloco }}
           </h3>
 
           <!-- Toggle: Nuevos eventos -->
           <div class="flex justify-between items-start gap-3 mb-4">
             <div class="flex flex-col">
               <span class="text-xs font-semibold text-(--color-txt-primary)">
-                {{ 'profile.notifications.new_events.title' | getStrings }}
+                {{ 'profile.notifications.new_events.title' | transloco }}
               </span>
               <p class="text-[11px] text-(--color-txt-secondary) m-0 mt-0.5 leading-tight">
-                {{ 'profile.notifications.new_events.desc' | getStrings }}
+                {{ 'profile.notifications.new_events.desc' | transloco }}
               </p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer shrink-0 w-11 h-6">
@@ -143,10 +143,10 @@
           <div class="flex justify-between items-start gap-3 mb-4">
             <div class="flex flex-col">
               <span class="text-xs font-semibold text-(--color-txt-primary)">
-                {{ 'profile.notifications.updates.title' | getStrings }}
+                {{ 'profile.notifications.updates.title' | transloco }}
               </span>
               <p class="text-[11px] text-(--color-txt-secondary) m-0 mt-0.5 leading-tight">
-                {{ 'profile.notifications.updates.desc' | getStrings }}
+                {{ 'profile.notifications.updates.desc' | transloco }}
               </p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer shrink-0 w-11 h-6">
@@ -159,10 +159,10 @@
           <div class="flex justify-between items-start gap-3 mb-4">
             <div class="flex flex-col">
               <span class="text-xs font-semibold text-(--color-txt-primary)">
-                {{ 'profile.notifications.endings.title' | getStrings }}
+                {{ 'profile.notifications.endings.title' | transloco }}
               </span>
               <p class="text-[11px] text-(--color-txt-secondary) m-0 mt-0.5 leading-tight">
-                {{ 'profile.notifications.endings.desc' | getStrings }}
+                {{ 'profile.notifications.endings.desc' | transloco }}
               </p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer shrink-0 w-11 h-6">
@@ -177,7 +177,7 @@
             class="w-full mt-1 py-2.5 px-4 bg-(--color-interactive-cta) hover:bg-(--color-interactive-cta-hover) disabled:opacity-50 text-white font-semibold text-xs sm:text-sm rounded-md transition-colors cursor-pointer disabled:cursor-not-allowed"
             [disabled]="!hasNotificationChanges()" 
             (click)="onSaveNotifications()">
-            {{ 'profile.notifications.btn.save' | getStrings }}
+            {{ 'profile.notifications.btn.save' | transloco }}
           </button>
         </section>
       </aside>

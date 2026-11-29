@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Filter } from './filter';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
-import { StringsServiceStub } from '@testutils/stubs';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('Filter', () => {
   let fixture: ComponentFixture<Filter>;
@@ -19,8 +18,7 @@ describe('Filter', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Filter],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      imports: [Filter, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Filter);
