@@ -1,59 +1,80 @@
-import { AfterViewInit, Component, effect, Inject, input, OnDestroy, output, PLATFORM_ID } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  effect,
+  Inject,
+  input,
+  OnDestroy,
+  output,
+  PLATFORM_ID,
+  ViewContainerRef,
+  type ComponentRef,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import type * as Leaflet from 'leaflet';
 import { EventMockService } from '../../event/event-mock';
 import { EventMock } from '../../event/event-mock.model';
+import type { LatLng, ZoneMapOverlay } from '../zones/zone.model';
 import { SidebarReportsComponent } from './components/sidebar-reports/sidebar-reports';
-import { LatLng } from '../zones/zone.model';
+import { MarkerPopupComponent } from './components/marker-popup/marker-popup';
+import { ZoneUndoButtonComponent } from './components/zone-undo-button/zone-undo-button';
 
 export const COCHABAMBA_CENTER: [number, number] = [-17.3895, -66.1568];
 export const COCHABAMBA_ZOOM = 14;
 export const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-export const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+export const OSM_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
+const ZONE_COLOR = '#f97316';
+const ZONE_FILL_COLOR = '#f97316';
 
 @Component({
   selector: 'app-map-view',
   standalone: true,
-  imports: [CommonModule, SidebarReportsComponent],
+  imports: [
+    CommonModule,
+    SidebarReportsComponent,
+    MarkerPopupComponent,
+    ZoneUndoButtonComponent,
+  ],
   templateUrl: './map-view.html',
   styleUrl: './map-view.css',
 })
 export class MapView implements AfterViewInit, OnDestroy {
   readonly mapId = input<string>('map');
   readonly embedded = input<boolean>(false);
-  /**
-   * Muestra los marcadores de eventos. Por defecto se mantienen como antes.
-   * Cuando el mapa es la página de una ruta (/map), el router asigna `undefined`
-   * a las entradas que no vienen en la URL; en ese caso también se muestran.
-   */
-  readonly showEvents = input<boolean, boolean | undefined>(true, {
-    transform: (value: boolean | undefined) => value ?? true,
-  });
-  /** UH-55: permite elegir un punto haciendo clic en el mapa. */
-  readonly selectable = input<boolean>(false);
-  /** UH-55: punto seleccionado que se marca en el mapa. */
-  readonly selectedLocation = input<LatLng | null>(null);
-  /** UH-55: emite las coordenadas del clic cuando `selectable` está activo. */
-  readonly locationSelect = output<LatLng>();
+  readonly zoneOverlays = input<ZoneMapOverlay[]>([]);
+  readonly zoneInteractive = input<boolean>(false);
+
+  readonly mapClick = output<LatLng>();
+  readonly undoPoint = output<void>();
+
   private map?: Leaflet.Map;
   private leaflet?: typeof Leaflet;
-  private selectionMarker?: Leaflet.CircleMarker;
-  private selectionClickEnabled = false;
+  private zoneLayer?: Leaflet.LayerGroup;
+  private undoPopup?: Leaflet.Popup;
   private readonly isBrowser: boolean;
   private destroyed = false;
   private resizeObserver?: ResizeObserver;
   private markersMap: Map<number, Leaflet.CircleMarker> = new Map();
+  private popupRefs: Map<number, ComponentRef<MarkerPopupComponent>> = new Map();
+  private undoRef?: ComponentRef<ZoneUndoButtonComponent>;
 
   constructor(
     @Inject(PLATFORM_ID) platformId: object,
     private router: Router,
-    private eventMockService: EventMockService
+    private eventMockService: EventMockService,
+    private vcRef: ViewContainerRef,
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
 
-    effect(() => this.syncSelectionMarker(this.selectedLocation()));
-    effect(() => this.syncSelectableCursor(this.selectable()));
+    effect(() => {
+      const overlays = this.zoneOverlays();
+      const interactive = this.zoneInteractive();
+      if (!this.leaflet || !this.map) return;
+      this.renderZoneOverlays(overlays, interactive);
+    });
   }
 
   async ngAfterViewInit(): Promise<void> {
@@ -62,7 +83,6 @@ export class MapView implements AfterViewInit, OnDestroy {
     const leafletModule = await import('leaflet');
     const L = ((leafletModule as any).default ?? leafletModule) as typeof Leaflet;
 
-    // El componente pudo destruirse mientras cargaba Leaflet
     if (this.destroyed) return;
 
     const host = document.getElementById(this.mapId());
@@ -71,6 +91,9 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.map?.remove();
     this.map = undefined;
     this.markersMap.clear();
+    this.zoneLayer = undefined;
+    this.undoPopup = undefined;
+    this.closeUndoPopup();
 
     if ((host as HTMLElement & { _leaflet_id?: unknown })._leaflet_id !== undefined) {
       host.innerHTML = '';
@@ -84,8 +107,6 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.map = map;
     this.leaflet = L;
 
-    // El slot flex puede crecer tras el init (ej. Zonas): revalidar tamaño
-    // para que Leaflet pinte tiles hasta abajo y no quede franja en blanco.
     window.setTimeout(() => map.invalidateSize(), 100);
     window.setTimeout(() => map.invalidateSize(), 500);
     if (typeof ResizeObserver !== 'undefined') {
@@ -101,65 +122,106 @@ export class MapView implements AfterViewInit, OnDestroy {
       this.resizeObserver.observe(host);
     }
 
-    if (this.showEvents()) {
-      this.renderMarkers(L, map);
-    }
+    map.on('click', (event: Leaflet.LeafletMouseEvent) => {
+      if (!this.zoneInteractive()) return;
+      this.mapClick.emit([event.latlng.lat, event.latlng.lng]);
+    });
 
-    this.syncSelectionMarker(this.selectedLocation());
-    this.syncSelectableCursor(this.selectable());
+    this.renderMarkers(L, map);
+    this.renderZoneOverlays(this.zoneOverlays(), this.zoneInteractive());
   }
 
-  /** UH-55: crea, mueve o quita el marcador del punto seleccionado. */
-  private syncSelectionMarker(location: LatLng | null): void {
+  private renderZoneOverlays(overlays: ZoneMapOverlay[], interactive: boolean): void {
     const L = this.leaflet;
     const map = this.map;
     if (!L || !map) return;
 
-    if (!location) {
-      this.selectionMarker?.remove();
-      this.selectionMarker = undefined;
-      return;
+    this.closeUndoPopup();
+
+    if (!this.zoneLayer) {
+      this.zoneLayer = L.layerGroup().addTo(map);
     }
+    this.zoneLayer.clearLayers();
 
-    if (this.selectionMarker) {
-      this.selectionMarker.setLatLng(location);
-      return;
-    }
+    overlays.forEach((overlay) => {
+      if (overlay.type === 'radio') {
+        L.circle(overlay.center, {
+          radius: overlay.radiusMeters,
+          color: ZONE_COLOR,
+          weight: 2,
+          fillColor: ZONE_FILL_COLOR,
+          fillOpacity: 0.18,
+        }).addTo(this.zoneLayer!);
+        return;
+      }
 
-    this.selectionMarker = L.circleMarker(location, {
-      radius: 10,
-      weight: 3,
-      opacity: 1,
-      fillOpacity: 1,
-      className: 'selected-location-marker',
-    }).addTo(map);
-  }
+      if (overlay.points.length >= 3) {
+        L.polygon(overlay.points, {
+          color: ZONE_COLOR,
+          weight: 2,
+          fillColor: ZONE_FILL_COLOR,
+          fillOpacity: 0.18,
+        }).addTo(this.zoneLayer!);
+      } else if (overlay.points.length === 2) {
+        L.polyline(overlay.points, {
+          color: ZONE_COLOR,
+          weight: 2,
+        }).addTo(this.zoneLayer!);
+      }
 
-  /** UH-55: muestra el cursor de selección y escucha clics mientras se puede elegir un punto. */
-  private syncSelectableCursor(selectable: boolean): void {
-    if (!this.isBrowser) return;
-    document.getElementById(this.mapId())?.classList.toggle('map-selectable', selectable);
-    if (selectable) this.enableSelectionClick();
-  }
+      overlay.points.forEach((point) => {
+        L.circleMarker(point, {
+          radius: 5,
+          color: '#ffffff',
+          weight: 2,
+          fillColor: ZONE_COLOR,
+          fillOpacity: 1,
+          bubblingMouseEvents: false,
+          className: 'no-outline-marker',
+        }).addTo(this.zoneLayer!);
+      });
 
-  /**
-   * UH-55: el mapa solo escucha clics cuando alguna página activa la selección,
-   * así las páginas que no la usan (/map, Zonas, landing) se comportan igual que antes.
-   */
-  private enableSelectionClick(): void {
-    const map = this.map;
-    if (!map || this.selectionClickEnabled) return;
-    this.selectionClickEnabled = true;
-    map.on('click', (event: Leaflet.LeafletMouseEvent) => {
-      if (!this.selectable()) return;
-      this.locationSelect.emit([event.latlng.lat, event.latlng.lng]);
+      if (interactive && overlay.draft && overlay.points.length > 0) {
+        this.openUndoPopup(overlay.points[overlay.points.length - 1]);
+      }
     });
+  }
+
+  private openUndoPopup(point: LatLng): void {
+    if (!this.leaflet || !this.map) return;
+
+    const popup = this.leaflet
+      .popup({
+        closeButton: false,
+        autoClose: false,
+        closeOnClick: false,
+        offset: [0, -10],
+        className: 'zone-undo-popup',
+      })
+      .setLatLng(point)
+      .openOn(this.map);
+
+    this.undoPopup = popup;
+
+    const ref = this.vcRef.createComponent(ZoneUndoButtonComponent);
+    ref.instance.undo.subscribe(() => this.undoPoint.emit());
+    this.undoRef = ref;
+
+    popup.setContent(ref.location.nativeElement);
+    popup.update();
+  }
+
+  private closeUndoPopup(): void {
+    this.undoPopup?.close();
+    this.undoPopup = undefined;
+    this.undoRef?.destroy();
+    this.undoRef = undefined;
   }
 
   private renderMarkers(L: typeof Leaflet, map: Leaflet.Map): void {
     const events = this.eventMockService.getEvents();
 
-    events.forEach(event => {
+    events.forEach((event) => {
       const markerColor = event.state === 'activo' ? '#ef4444' : '#22c55e';
 
       const marker = L.circleMarker(event.coordinates, {
@@ -169,63 +231,22 @@ export class MapView implements AfterViewInit, OnDestroy {
         weight: 2,
         opacity: 1,
         fillOpacity: 0.9,
-        className: 'no-outline-marker'
+        className: 'no-outline-marker',
       }).addTo(map);
-      
+
       this.markersMap.set(event.id, marker);
 
-      const address = event.location || 'Ubicación no especificada';
-      const sourceInfo = event.sourceName || 'Múltiples reportes';
+      const ref = this.vcRef.createComponent(MarkerPopupComponent);
+      ref.setInput('event', event);
+      ref.instance.details.subscribe((id) => {
+        this.router.navigate(['/evento', id, 'detalles']);
+      });
+      this.popupRefs.set(event.id, ref);
 
-      const popupContent = `
-        <div style="text-align: left; font-family: sans-serif; min-width: 240px; padding-right: 15px;">
-          <h4 style="margin: 0 0 10px 0; color: #ffffff; font-size: 16px; border-bottom: 1px solid #4b5563; padding-bottom: 8px;">
-            ${event.title}
-          </h4>
-          <div style="font-size: 13px; color: #d1d5db; margin-bottom: 15px; line-height: 1.5;">
-            <p style="margin: 5px 0;">
-              <span style="color: #9ca3af;">Ubicación:</span><br/>
-              <strong>${address}</strong>
-            </p>
-            <p style="margin: 5px 0;">
-              <span style="color: #9ca3af;">Fuentes:</span> 
-              ${sourceInfo}
-            </p>
-            
-            <div style="margin: 12px 0 6px 0; display: flex; align-items: center; gap: 8px;">
-              <span style="color: #9ca3af;">Estado actual:</span> 
-              <span style="background-color: ${markerColor}20; color: ${markerColor}; padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; border: 1px solid ${markerColor}50;">
-                ${event.state.toUpperCase()}
-              </span>
-            </div>
-
-          </div>
-          <button 
-            class="btn-detalles" 
-            style="background-color: #f97316; color: white; border: none; padding: 10px 14px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; width: 100%; transition: background-color 0.2s;">
-            Ver información detallada
-          </button>
-        </div>
-      `;
-
-      marker.bindPopup(popupContent, {
+      marker.bindPopup(ref.location.nativeElement, {
         className: 'kocha-dark-tooltip',
         closeButton: true,
-        offset: [0, -10] 
-      });
-
-      marker.on('popupopen', (e) => {
-        const popupNode = e.popup.getElement();
-        if (popupNode) {
-          const btn = popupNode.querySelector('.btn-detalles');
-          if (btn) {
-            const newBtn = btn.cloneNode(true);
-            btn.parentNode?.replaceChild(newBtn, btn);
-            newBtn.addEventListener('click', () => {
-              this.router.navigate(['/evento', event.id, 'detalles']);
-            });
-          }
-        }
+        offset: [0, -10],
       });
     });
   }
@@ -234,7 +255,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     if (this.map) {
       this.map.setView(event.coordinates, 15);
       this.map.invalidateSize();
-      
+
       const marker = this.markersMap.get(event.id);
       if (marker) {
         setTimeout(() => {
@@ -248,9 +269,13 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.destroyed = true;
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
+    this.closeUndoPopup();
+    this.popupRefs.forEach((ref) => ref.destroy());
+    this.popupRefs.clear();
+    this.zoneLayer?.clearLayers();
+    this.zoneLayer = undefined;
+    this.leaflet = undefined;
     this.markersMap.clear();
-    this.selectionMarker = undefined;
-    this.selectionClickEnabled = false;
     this.map?.remove();
     this.map = undefined;
   }

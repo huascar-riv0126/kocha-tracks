@@ -240,6 +240,7 @@
   "auth.login.submit": "Log in",
   "auth.login.noAccount": "Don't have an account?",
   "auth.login.createAccount": "Create account",
+
   "inProgress.badge": "Under construction",
   "inProgress.title": "We are preparing this space",
   "inProgress.description": "This page or feature is still under development. We are working to make it available soon.",
@@ -313,5 +314,12 @@
   "report.error.category.required": "Select the event type.",
   "report.error.description.required": "Describe the incident.",
   "report.error.reference.required": "Enter the location or a reference.",
-  "report.error.location.required": "Select the event location on the map."
+  "report.error.location.required": "Select the event location on the map.",
+}
+  "map.popup.details": "View detailed information",
+  "map.popup.location": "Location:",
+  "map.popup.sources": "Sources:",
+  "map.popup.currentState": "Current status:",
+  "zones.page.ariaLabel": "Zones of interest",
+  "zones.sidebar.ariaLabel": "My areas of interest"
 }

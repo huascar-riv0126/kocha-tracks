@@ -238,6 +238,7 @@
   "auth.login.submit": "Iniciar sesión",
   "auth.login.noAccount": "¿No tienes una cuenta?",
   "auth.login.createAccount": "Crear cuenta",
+
   "inProgress.badge": "En construcción",
   "inProgress.title": "Estamos preparando este espacio",
   "inProgress.description": "Esta página o funcionalidad sigue en desarrollo. Estamos trabajando para que pronto puedas utilizarla.",
@@ -311,5 +312,11 @@
   "report.error.category.required": "Selecciona el tipo de evento.",
   "report.error.description.required": "Describe el incidente.",
   "report.error.reference.required": "Indica la ubicación o una referencia.",
-  "report.error.location.required": "Selecciona la ubicación del evento en el mapa."
+  "report.error.location.required": "Selecciona la ubicación del evento en el mapa.",
+  "map.popup.details": "Ver información detallada",
+  "map.popup.location": "Ubicación:",
+  "map.popup.sources": "Fuentes:",
+  "map.popup.currentState": "Estado actual:",
+  "zones.page.ariaLabel": "Zonas de interés",
+  "zones.sidebar.ariaLabel": "Mis zonas de interés"
 }
