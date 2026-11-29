@@ -105,6 +105,15 @@ describe('NotificationsPage', () => {
     );
   });
 
+  it('should delegate the loading skeleton to the notification list', async () => {
+    component.loading.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(element().querySelector('[data-testid="notification-list-skeleton"]')).toBeTruthy();
+    expect(cardElements()).toHaveLength(0);
+  });
+
   it('should mark the clicked notification as read', () => {
     expect(component.notifications()[0].read).toBe(false);
 

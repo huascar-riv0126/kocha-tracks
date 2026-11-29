@@ -40,13 +40,37 @@ describe('SidebarReportsComponent', () => {
   });
 
   it('should filter active events by default', () => {
-    expect(component.filteredEvents.length).toBe(1);
-    expect(component.filteredEvents[0].state).toBe('activo');
+    expect(component.filteredEvents().length).toBe(1);
+    expect(component.filteredEvents()[0].state).toBe('activo');
   });
 
   it('should switch to historical tab and filter resolved events', () => {
     component.selectTab('historicos');
-    expect(component.filteredEvents.length).toBe(1);
-    expect(component.filteredEvents[0].state).toBe('resuelto');
+    expect(component.filteredEvents().length).toBe(1);
+    expect(component.filteredEvents()[0].state).toBe('resuelto');
+  });
+
+  it('should show skeletons and hide the empty message while loading', () => {
+    component.loading.set(true);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="sidebar-reports-skeleton"]'),
+    ).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="sidebar-reports-empty"]'),
+    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-report-card')).toBeNull();
+  });
+
+  it('should show the reports empty message when there are no reports', () => {
+    component.events.set([]);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="sidebar-reports-empty"]')?.textContent?.trim(),
+    ).toBe('sidebarReports.empty');
+    expect(fixture.nativeElement.textContent).not.toContain('map.empty');
+    expect(fixture.nativeElement.textContent).not.toContain('sources.empty');
   });
 });

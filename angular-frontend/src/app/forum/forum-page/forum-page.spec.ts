@@ -67,11 +67,32 @@ describe('ForumPage', () => {
     expect(items.length).toBe(1);
   });
 
-  it('should show empty state when no conversations match the search', () => {
+  it('should show the search empty state when no conversations match the search', () => {
     component.searchQuery.set('xyz_no_match_ever');
     fixture.detectChanges();
     const empty = fixture.nativeElement.querySelector('[data-testid="empty-list"]') as HTMLElement;
-    expect(empty).toBeTruthy();
+    expect(empty.textContent?.trim()).toBe('forum.search.empty');
+    expect(fixture.nativeElement.textContent).not.toContain('forum.conversations.empty');
+  });
+
+  it('should show the conversations empty state when there are no conversations', () => {
+    component.conversations.set([]);
+    fixture.detectChanges();
+    const empty = fixture.nativeElement.querySelector('[data-testid="empty-list"]') as HTMLElement;
+    expect(empty.textContent?.trim()).toBe('forum.conversations.empty');
+    expect(fixture.nativeElement.textContent).not.toContain('forum.search.empty');
+  });
+
+  it('should show skeletons and hide empty states while conversations are loading', () => {
+    component.loadingConversations.set(true);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="conversation-list-skeleton"]'),
+    ).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="empty-list"]')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelectorAll('[data-testid="conversation-item"]'),
+    ).toHaveLength(0);
   });
 
   // — Panel de detalle —————————————————————————————————————————
@@ -89,6 +110,22 @@ describe('ForumPage', () => {
   it('should render all mock messages', () => {
     const items = fixture.nativeElement.querySelectorAll('[data-testid="message-item"]');
     expect(items.length).toBe(3);
+  });
+
+  it('should show the messages empty state when a conversation has no messages', () => {
+    component.messages.set([]);
+    fixture.detectChanges();
+    const empty = fixture.nativeElement.querySelector('[data-testid="messages-empty"]') as HTMLElement;
+    expect(empty.textContent?.trim()).toBe('forum.messages.empty');
+    expect(fixture.nativeElement.querySelector('[data-testid="messages-skeleton"]')).toBeNull();
+  });
+
+  it('should show skeletons and hide the messages empty state while messages are loading', () => {
+    component.loadingMessages.set(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="messages-skeleton"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="messages-empty"]')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('[data-testid="message-item"]')).toHaveLength(0);
   });
 
   // — Área de comentario ——————————————————————————————————————————

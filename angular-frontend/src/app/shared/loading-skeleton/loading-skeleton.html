@@ -1,0 +1,9 @@
+<div [class]="'skeleton skeleton--' + variant()" aria-hidden="true">
+  @if (variant() === 'card') {
+    <div class="skeleton__media"></div>
+  }
+  @for (width of lineWidths(); track $index) {
+    <div class="skeleton__line" [style.width.%]="width"></div>
+  }
+</div>
+<progress class="skeleton__status" [attr.aria-label]="label()"></progress>

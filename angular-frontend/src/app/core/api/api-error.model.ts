@@ -12,6 +12,9 @@ export interface ApiError {
   errors?: ApiFieldError[];
 }
 
+export const NETWORK_ERROR_MESSAGE =
+  'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -50,7 +53,7 @@ export function mapApiError(error: HttpErrorResponse): ApiError {
   let message: string;
   switch (error.status) {
     case 0:
-      message = 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
+      message = NETWORK_ERROR_MESSAGE;
       break;
     case 400:
       message = fieldErrors?.[0]?.message ?? 'Revisa los datos ingresados e inténtalo de nuevo.';

@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { LoadingSkeleton } from '../../shared/loading-skeleton/loading-skeleton';
 import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
 import { ForumConversationCard } from '../forum-conversation-card/forum-conversation-card';
 import { ForumMessageCard } from '../forum-message-card/forum-message-card';
@@ -63,7 +64,7 @@ const MOCK_MESSAGES: ForumMessage[] = [
 @Component({
   selector: 'app-forum-page',
   templateUrl: './forum-page.html',
-  imports: [GetStringsPipe, ForumConversationCard, ForumMessageCard, DatePipe],
+  imports: [GetStringsPipe, LoadingSkeleton, ForumConversationCard, ForumMessageCard, DatePipe],
 })
 export class ForumPage {
   readonly conversations = signal<ForumConversation[]>(MOCK_CONVERSATIONS);
@@ -72,6 +73,14 @@ export class ForumPage {
   readonly selectedConversation = signal<ForumConversation>(MOCK_CONVERSATIONS[0]);
 
   readonly searchQuery = signal('');
+  readonly loadingConversations = signal(false);
+  readonly loadingMessages = signal(false);
+
+  readonly conversationEmptyKey = computed(() =>
+    this.conversations().length === 0
+      ? 'forum.conversations.empty'
+      : 'forum.search.empty',
+  );
 
   readonly filteredConversations = computed(() => {
     const query = this.searchQuery().toLowerCase().trim();

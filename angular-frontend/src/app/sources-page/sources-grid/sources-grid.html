@@ -12,9 +12,40 @@
       {{ "sources.grid.desc" | getStrings }}
     </p>
   </div>
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-    @for (source of sources$ | async; track source.id) {
-    <app-info-card [title]="source.name" [linkHref]="source.url" [description]="source.description" />
-    }
-  </div>
+
+  @if (loading()) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="sources-grid-skeleton">
+      @for (placeholder of [1, 2, 3]; track $index) {
+        <app-loading-skeleton variant="card" [lines]="3" [label]="'common.loading' | getStrings" />
+      }
+    </div>
+  } @else if (error()) {
+    <p
+      class="m-0 rounded-xl border border-dashed border-border-default p-6 text-center text-sm text-txt-secondary"
+      role="status"
+      data-testid="sources-grid-error"
+    >
+      {{ errorKey() | getStrings }}
+    </p>
+  } @else if (sources(); as sources) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (source of sources; track source.id) {
+        <app-info-card [title]="source.name" [linkHref]="source.url" [description]="source.description" />
+      } @empty {
+        <p
+          class="col-span-full m-0 rounded-xl border border-dashed border-border-default p-6 text-center text-sm text-txt-secondary"
+          data-testid="sources-grid-empty"
+        >
+          {{ 'sources.empty' | getStrings }}
+        </p>
+      }
+    </div>
+  } @else {
+    <p
+      class="m-0 rounded-xl border border-dashed border-border-default p-6 text-center text-sm text-txt-secondary"
+      data-testid="sources-grid-empty"
+    >
+      {{ 'sources.empty' | getStrings }}
+    </p>
+  }
 </section>

@@ -25,20 +25,32 @@
 
     <!-- Lista de conversaciones -->
     <ul class="flex-1 overflow-y-auto" data-testid="conversation-list">
-      @for (conv of filteredConversations(); track conv.id) {
-        <li
-          (click)="selectConversation(conv)"
-          [class.bg-brand-primary-50]="selectedConversation().id === conv.id"
-          class="cursor-pointer"
-          data-testid="conversation-item"
-        >
-          <app-forum-conversation-card [conversation]="conv" />
+      @if (loadingConversations()) {
+        <li class="flex flex-col gap-3 p-4" data-testid="conversation-list-skeleton">
+          @for (placeholder of [1, 2, 3]; track $index) {
+            <app-loading-skeleton
+              variant="list"
+              [lines]="2"
+              [label]="'common.loading' | getStrings"
+            />
+          }
         </li>
-      }
-      @empty {
-        <li class="px-4 py-6 text-center text-sm text-txt-secondary" data-testid="empty-list">
-          {{ 'forum.search.empty' | getStrings }}
-        </li>
+      } @else {
+        @for (conv of filteredConversations(); track conv.id) {
+          <li
+            (click)="selectConversation(conv)"
+            [class.bg-brand-primary-50]="selectedConversation().id === conv.id"
+            class="cursor-pointer"
+            data-testid="conversation-item"
+          >
+            <app-forum-conversation-card [conversation]="conv" />
+          </li>
+        }
+        @empty {
+          <li class="px-4 py-6 text-center text-sm text-txt-secondary" data-testid="empty-list">
+            {{ conversationEmptyKey() | getStrings }}
+          </li>
+        }
       }
     </ul>
   </aside>
@@ -94,10 +106,29 @@
       </h3>
 
       <ul class="flex flex-col gap-3">
-        @for (msg of messages(); track msg.id) {
-          <li data-testid="message-item">
-            <app-forum-message-card [message]="msg" />
+        @if (loadingMessages()) {
+          <li class="flex flex-col gap-3" data-testid="messages-skeleton">
+            @for (placeholder of [1, 2]; track $index) {
+              <app-loading-skeleton
+                variant="list"
+                [lines]="3"
+                [label]="'common.loading' | getStrings"
+              />
+            }
           </li>
+        } @else {
+          @for (msg of messages(); track msg.id) {
+            <li data-testid="message-item">
+              <app-forum-message-card [message]="msg" />
+            </li>
+          } @empty {
+            <li
+              class="py-6 text-center text-sm text-txt-secondary"
+              data-testid="messages-empty"
+            >
+              {{ 'forum.messages.empty' | getStrings }}
+            </li>
+          }
         }
       </ul>
     </section>

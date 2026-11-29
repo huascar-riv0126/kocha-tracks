@@ -33,5 +33,9 @@
     </button>
   </div>
 
-  <app-notification-list [notifications]="notifications()" (cardClick)="onCardClick($event)" />
+  <app-notification-list
+    [notifications]="notifications()"
+    [loading]="loading()"
+    (cardClick)="onCardClick($event)"
+  />
 </div>

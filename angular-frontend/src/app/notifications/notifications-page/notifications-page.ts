@@ -97,6 +97,7 @@ export class NotificationsPage {
 
   readonly activeFilter = signal<NotificationFilterKey>('all');
   readonly notifications = signal<AppNotification[]>(INITIAL_NOTIFICATIONS);
+  readonly loading = signal(false);
 
   readonly filters: NotificationFilter[] = [
     { key: 'all', labelKey: 'notifications.filter.all' },

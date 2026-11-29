@@ -1,19 +1,19 @@
 <aside class="w-full max-w-[340px] h-full bg-[var(--color-surface)] border-r border-[var(--color-border-default)] p-4 flex flex-col box-border" aria-label="Panel lateral de reportes">
   <!-- Pestañas Activos / Históricos -->
   <div class="flex bg-[var(--color-neutral-100)] rounded-lg p-1 gap-1">
-    <button 
+    <button
       class="flex-1 border-0 py-1.5 px-3 rounded-md text-xs font-semibold cursor-pointer transition-all duration-200"
-      [ngClass]="activeTab === 'activos' 
-        ? 'bg-[var(--color-surface)] text-[var(--color-txt-primary)] shadow-xs' 
+      [ngClass]="activeTab() === 'activos'
+        ? 'bg-[var(--color-surface)] text-[var(--color-txt-primary)] shadow-xs'
         : 'bg-transparent text-[var(--color-txt-secondary)] hover:text-[var(--color-txt-primary)]'"
       (click)="selectTab('activos')"
     >
       {{ 'sidebar.tab.active' | getStrings }}
     </button>
-    <button 
+    <button
       class="flex-1 border-0 py-1.5 px-3 rounded-md text-xs font-semibold cursor-pointer transition-all duration-200"
-      [ngClass]="activeTab === 'historicos' 
-        ? 'bg-[var(--color-surface)] text-[var(--color-txt-primary)] shadow-xs' 
+      [ngClass]="activeTab() === 'historicos'
+        ? 'bg-[var(--color-surface)] text-[var(--color-txt-primary)] shadow-xs'
         : 'bg-transparent text-[var(--color-txt-secondary)] hover:text-[var(--color-txt-primary)]'"
       (click)="selectTab('historicos')"
     >
@@ -43,7 +43,7 @@
   <!-- Encabezado de la lista -->
   <div class="flex justify-between items-center mt-6 mb-3">
     <span class="text-[11px] font-extrabold text-[var(--color-txt-primary)]">
-      {{ (activeTab === 'activos' ? 'sidebar.active.reports' : 'sidebar.historical.reports') | getStrings }} ({{ filteredEvents.length }})
+      {{ (activeTab() === 'activos' ? 'sidebar.active.reports' : 'sidebar.historical.reports') | getStrings }} ({{ filteredEvents().length }})
     </span>
     <span class="text-[11px] font-medium text-[var(--color-interactive-cta)]">
       {{ 'sidebar.city.cochabamba' | getStrings }}
@@ -52,11 +52,31 @@
 
   <!-- Lista de Tarjetas -->
   <div class="sidebar-cards-scroll flex-1 overflow-y-auto pr-1">
-    <app-report-card
-      *ngFor="let ev of filteredEvents"
-      [event]="ev"
-      [isSelected]="selectedEventId === ev.id"
-      (cardClick)="onSelectEvent($event)"
-    ></app-report-card>
+    @if (loading()) {
+      <div class="flex flex-col gap-2" data-testid="sidebar-reports-skeleton">
+        @for (placeholder of [1, 2]; track $index) {
+          <app-loading-skeleton
+            variant="list"
+            [lines]="2"
+            [label]="'common.loading' | getStrings"
+          />
+        }
+      </div>
+    } @else {
+      <app-report-card
+        *ngFor="let ev of filteredEvents()"
+        [event]="ev"
+        [isSelected]="selectedEventId === ev.id"
+        (cardClick)="onSelectEvent($event)"
+      ></app-report-card>
+      @if (filteredEvents().length === 0) {
+        <p
+          class="m-0 py-6 text-center text-xs text-[var(--color-txt-secondary)]"
+          data-testid="sidebar-reports-empty"
+        >
+          {{ 'sidebarReports.empty' | getStrings }}
+        </p>
+      }
+    }
   </div>
 </aside>

@@ -1,21 +1,22 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, computed, EventEmitter, OnInit, Output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EventMockService } from '../../../../event/event-mock';
 import { EventMock } from '../../../../event/event-mock.model';
+import { LoadingSkeleton } from '../../../../shared/loading-skeleton/loading-skeleton';
 import { ReportCardComponent } from '../report-card/report-card';
 import { GetStringsPipe } from '../../../../core/strings/get-strings-pipe';
 
 @Component({
   selector: 'app-sidebar-reports',
   standalone: true,
-  imports: [CommonModule, ReportCardComponent, GetStringsPipe],
+  imports: [CommonModule, LoadingSkeleton, ReportCardComponent, GetStringsPipe],
   templateUrl: './sidebar-reports.html',
   styleUrl: './sidebar-reports.css'
 })
 export class SidebarReportsComponent implements OnInit {
   @Output() eventSelected = new EventEmitter<EventMock>();
 
-  activeTab: 'activos' | 'historicos' = 'activos';
+  readonly activeTab = signal<'activos' | 'historicos'>('activos');
   selectedCategoryKey: string = 'sidebar.category.all';
   selectedEventId: number | null = 1;
 
@@ -29,23 +30,23 @@ export class SidebarReportsComponent implements OnInit {
     { key: 'sidebar.category.other', labelKey: 'sidebar.category.other' }
   ];
 
-  events: EventMock[] = [];
+  readonly events = signal<EventMock[]>([]);
+  readonly loading = signal(false);
+
+  readonly filteredEvents = computed(() =>
+    this.events().filter((event) =>
+      this.activeTab() === 'activos' ? event.state === 'activo' : event.state === 'resuelto',
+    ),
+  );
 
   constructor(private eventMockService: EventMockService) {}
 
   ngOnInit(): void {
-    this.events = this.eventMockService.getEvents();
-  }
-
-  get filteredEvents(): EventMock[] {
-    if (this.activeTab === 'activos') {
-      return this.events.filter(e => e.state === 'activo');
-    }
-    return this.events.filter(e => e.state === 'resuelto');
+    this.events.set(this.eventMockService.getEvents());
   }
 
   selectTab(tab: 'activos' | 'historicos'): void {
-    this.activeTab = tab;
+    this.activeTab.set(tab);
   }
 
   selectCategory(categoryKey: string): void {
