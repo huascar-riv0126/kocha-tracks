@@ -323,7 +323,6 @@
   "report.error.description.required": "Describe the incident.",
   "report.error.reference.required": "Enter the location or a reference.",
   "report.error.location.required": "Select the event location on the map.",
-}
   "map.popup.details": "View detailed information",
   "map.popup.location": "Location:",
   "map.popup.sources": "Sources:",

@@ -1,14 +1,17 @@
 import {
   AfterViewInit,
+  ApplicationRef,
   Component,
+  createComponent,
   effect,
+  EnvironmentInjector,
   Inject,
   input,
   OnDestroy,
   output,
   PLATFORM_ID,
-  ViewContainerRef,
   type ComponentRef,
+  type Type,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
@@ -35,8 +38,6 @@ const ZONE_FILL_COLOR = '#f97316';
   imports: [
     CommonModule,
     SidebarReportsComponent,
-    MarkerPopupComponent,
-    ZoneUndoButtonComponent,
   ],
   templateUrl: './map-view.html',
   styleUrl: './map-view.css',
@@ -46,9 +47,23 @@ export class MapView implements AfterViewInit, OnDestroy {
   readonly embedded = input<boolean>(false);
   readonly zoneOverlays = input<ZoneMapOverlay[]>([]);
   readonly zoneInteractive = input<boolean>(false);
+  /**
+   * Muestra los marcadores de eventos. Por defecto se mantienen como antes.
+   * Cuando el mapa es la página de una ruta (/map), el router asigna `undefined`
+   * a las entradas que no vienen en la URL; en ese caso también se muestran.
+   */
+  readonly showEvents = input<boolean, boolean | undefined>(true, {
+    transform: (value: boolean | undefined) => value ?? true,
+  });
+  /** Permite elegir un punto haciendo clic en el mapa (UH-55). */
+  readonly selectable = input<boolean>(false);
+  /** Punto seleccionado que se marca en el mapa (UH-55). */
+  readonly selectedLocation = input<LatLng | null>(null);
 
   readonly mapClick = output<LatLng>();
   readonly undoPoint = output<void>();
+  /** Emite las coordenadas del clic cuando `selectable` está activo (UH-55). */
+  readonly locationSelect = output<LatLng>();
 
   private map?: Leaflet.Map;
   private leaflet?: typeof Leaflet;
@@ -60,12 +75,15 @@ export class MapView implements AfterViewInit, OnDestroy {
   private markersMap: Map<number, Leaflet.CircleMarker> = new Map();
   private popupRefs: Map<number, ComponentRef<MarkerPopupComponent>> = new Map();
   private undoRef?: ComponentRef<ZoneUndoButtonComponent>;
+  private selectionMarker?: Leaflet.CircleMarker;
+  private selectionClickEnabled = false;
 
   constructor(
     @Inject(PLATFORM_ID) platformId: object,
     private router: Router,
     private eventMockService: EventMockService,
-    private vcRef: ViewContainerRef,
+    private readonly environmentInjector: EnvironmentInjector,
+    private readonly applicationRef: ApplicationRef,
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
 
@@ -75,6 +93,23 @@ export class MapView implements AfterViewInit, OnDestroy {
       if (!this.leaflet || !this.map) return;
       this.renderZoneOverlays(overlays, interactive);
     });
+    effect(() => this.syncSelectionMarker(this.selectedLocation()));
+    effect(() => this.syncSelectableCursor(this.selectable()));
+  }
+
+  /**
+   * Crea un componente para usar como contenido de un popup de Leaflet sin insertarlo
+   * en el DOM: `createComponent()` devuelve un host suelto que Leaflet moverá al popup.
+   */
+  private createPopupComponent<T>(component: Type<T>): ComponentRef<T> {
+    const ref = createComponent(component, { environmentInjector: this.environmentInjector });
+    this.applicationRef.attachView(ref.hostView);
+    return ref;
+  }
+
+  private destroyPopupComponent<T>(ref: ComponentRef<T>): void {
+    this.applicationRef.detachView(ref.hostView);
+    ref.destroy();
   }
 
   async ngAfterViewInit(): Promise<void> {
@@ -93,6 +128,8 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.markersMap.clear();
     this.zoneLayer = undefined;
     this.undoPopup = undefined;
+    this.selectionMarker = undefined;
+    this.selectionClickEnabled = false;
     this.closeUndoPopup();
 
     if ((host as HTMLElement & { _leaflet_id?: unknown })._leaflet_id !== undefined) {
@@ -127,8 +164,59 @@ export class MapView implements AfterViewInit, OnDestroy {
       this.mapClick.emit([event.latlng.lat, event.latlng.lng]);
     });
 
-    this.renderMarkers(L, map);
+    if (this.showEvents()) {
+      this.renderMarkers(L, map);
+    }
     this.renderZoneOverlays(this.zoneOverlays(), this.zoneInteractive());
+    this.syncSelectionMarker(this.selectedLocation());
+    this.syncSelectableCursor(this.selectable());
+  }
+
+  /** Crea, mueve o quita el marcador del punto seleccionado en el reporte. */
+  private syncSelectionMarker(location: LatLng | null): void {
+    const L = this.leaflet;
+    const map = this.map;
+    if (!L || !map) return;
+
+    if (!location) {
+      this.selectionMarker?.remove();
+      this.selectionMarker = undefined;
+      return;
+    }
+
+    if (this.selectionMarker) {
+      this.selectionMarker.setLatLng(location);
+      return;
+    }
+
+    this.selectionMarker = L.circleMarker(location, {
+      radius: 10,
+      weight: 3,
+      opacity: 1,
+      fillOpacity: 1,
+      className: 'selected-location-marker',
+    }).addTo(map);
+  }
+
+  /** Muestra el cursor de selección y escucha clics mientras se puede elegir un punto. */
+  private syncSelectableCursor(selectable: boolean): void {
+    if (!this.isBrowser) return;
+    document.getElementById(this.mapId())?.classList.toggle('map-selectable', selectable);
+    if (selectable) this.enableSelectionClick();
+  }
+
+  /**
+   * El mapa solo registra el listener de selección cuando una página lo activa,
+   * así las páginas que no la usan (/map, Zonas, landing) se comportan igual.
+   */
+  private enableSelectionClick(): void {
+    const map = this.map;
+    if (!map || this.selectionClickEnabled) return;
+    this.selectionClickEnabled = true;
+    map.on('click', (event: Leaflet.LeafletMouseEvent) => {
+      if (!this.selectable()) return;
+      this.locationSelect.emit([event.latlng.lat, event.latlng.lng]);
+    });
   }
 
   private renderZoneOverlays(overlays: ZoneMapOverlay[], interactive: boolean): void {
@@ -203,7 +291,8 @@ export class MapView implements AfterViewInit, OnDestroy {
 
     this.undoPopup = popup;
 
-    const ref = this.vcRef.createComponent(ZoneUndoButtonComponent);
+    const ref = this.createPopupComponent(ZoneUndoButtonComponent);
+    ref.changeDetectorRef.detectChanges();
     ref.instance.undo.subscribe(() => this.undoPoint.emit());
     this.undoRef = ref;
 
@@ -214,8 +303,10 @@ export class MapView implements AfterViewInit, OnDestroy {
   private closeUndoPopup(): void {
     this.undoPopup?.close();
     this.undoPopup = undefined;
-    this.undoRef?.destroy();
-    this.undoRef = undefined;
+    if (this.undoRef) {
+      this.destroyPopupComponent(this.undoRef);
+      this.undoRef = undefined;
+    }
   }
 
   private renderMarkers(L: typeof Leaflet, map: Leaflet.Map): void {
@@ -236,8 +327,9 @@ export class MapView implements AfterViewInit, OnDestroy {
 
       this.markersMap.set(event.id, marker);
 
-      const ref = this.vcRef.createComponent(MarkerPopupComponent);
+      const ref = this.createPopupComponent(MarkerPopupComponent);
       ref.setInput('event', event);
+      ref.changeDetectorRef.detectChanges();
       ref.instance.details.subscribe((id) => {
         this.router.navigate(['/evento', id, 'detalles']);
       });
@@ -270,12 +362,15 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
     this.closeUndoPopup();
-    this.popupRefs.forEach((ref) => ref.destroy());
+    this.popupRefs.forEach((ref) => this.destroyPopupComponent(ref));
     this.popupRefs.clear();
     this.zoneLayer?.clearLayers();
     this.zoneLayer = undefined;
     this.leaflet = undefined;
     this.markersMap.clear();
+    this.selectionMarker?.remove();
+    this.selectionMarker = undefined;
+    this.selectionClickEnabled = false;
     this.map?.remove();
     this.map = undefined;
   }

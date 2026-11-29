@@ -107,3 +107,19 @@
   border-radius: 8px;
   box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.35);
 }
+
+/* UH-55: dentro del formulario de reporte el mapa usa una altura compacta */
+:host-context(.report-map-slot) .map-page.embedded .map-canvas {
+  min-height: 280px;
+}
+
+/* UH-55: cursor de selección cuando se puede elegir un punto en el mapa */
+.map-canvas.map-selectable {
+  cursor: crosshair;
+}
+
+/* UH-55: marcador del punto seleccionado con los colores del sistema */
+::ng-deep .selected-location-marker {
+  fill: var(--color-interactive-cta);
+  stroke: var(--color-neutral-white);
+}

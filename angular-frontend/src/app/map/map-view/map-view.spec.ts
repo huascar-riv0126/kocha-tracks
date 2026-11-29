@@ -23,13 +23,15 @@ const {
     bindPopup: vi.fn().mockReturnThis(),
     on: vi.fn().mockReturnThis(),
     openPopup: vi.fn(),
+    setLatLng: vi.fn().mockReturnThis(),
+    remove: vi.fn(),
   };
 
   const mapMock = {
     setView: vi.fn().mockReturnThis(),
     invalidateSize: vi.fn(),
     remove: vi.fn(),
-    on: vi.fn(),
+    on: vi.fn().mockReturnThis(),
   };
 
   const popupMock = {
@@ -173,6 +175,9 @@ describe('MapView', () => {
       expect(content).toBeInstanceOf(HTMLElement);
       expect((content as HTMLElement).querySelector('.marker-popup')).toBeTruthy();
     });
+
+    expect(fixture.nativeElement.querySelector('app-marker-popup')).toBeNull();
+    expect(document.body.querySelector('app-marker-popup')).toBeNull();
   });
 
   it('should apply embedded class when embedded input is true', () => {
@@ -261,6 +266,9 @@ describe('MapView', () => {
     const content = popupMock.setContent.mock.calls[0][0];
     expect(content).toBeInstanceOf(HTMLElement);
     expect(content.querySelector('.zone-undo-btn')).toBeTruthy();
+
+    expect(fixture.nativeElement.querySelector('app-zone-undo-button')).toBeNull();
+    expect(document.body.querySelector('app-zone-undo-button')).toBeNull();
   });
 
   it('should emit undoPoint when the undo button is clicked', async () => {
@@ -283,5 +291,139 @@ describe('MapView', () => {
     const content = popupMock.setContent.mock.calls[0][0] as HTMLElement;
     (content.querySelector('.zone-undo-btn') as HTMLElement).click();
     expect(emitSpy).toHaveBeenCalled();
+  });
+});
+
+describe('MapView - selección de ubicación (UH-55)', () => {
+  let component: MapView;
+  let fixture: ComponentFixture<MapView>;
+
+  const eventServiceMock = {
+    getEvents: () => [{ id: 1, title: 'Evento 1', state: 'activo', coordinates: [-17.38, -66.15] }],
+  };
+
+  const createMap = async (inputs: Record<string, unknown> = {}) => {
+    fixture = TestBed.createComponent(MapView);
+    component = fixture.componentInstance;
+    Object.entries(inputs).forEach(([key, value]) => fixture.componentRef.setInput(key, value));
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(L.map).toHaveBeenCalled());
+  };
+
+  const clickMap = (lat: number, lng: number) => {
+    mapMock.on.mock.calls
+      .filter(([name]) => name === 'click')
+      .forEach(([, handler]) => {
+        (handler as (event: { latlng: { lat: number; lng: number } }) => void)({
+          latlng: { lat, lng },
+        });
+      });
+  };
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    resetLeafletMock();
+
+    await TestBed.configureTestingModule({
+      imports: [MapView],
+      providers: [
+        { provide: Router, useValue: { navigate: vi.fn() } },
+        { provide: EventMockService, useValue: eventServiceMock },
+        StringsService,
+        {
+          provide: STRINGS_LOADER,
+          useValue: { load: () => Promise.resolve({}) },
+        },
+      ],
+    }).compileComponents();
+  });
+
+  afterEach(() => {
+    fixture?.destroy();
+  });
+
+  it('should keep rendering event markers by default', async () => {
+    await createMap();
+    expect(L.circleMarker).toHaveBeenCalledTimes(1);
+  });
+
+  it('should render event markers when the router sets showEvents to undefined (/map)', async () => {
+    await createMap({ showEvents: undefined });
+    expect(L.circleMarker).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not render event markers when showEvents is false', async () => {
+    await createMap({ showEvents: false });
+    expect(L.circleMarker).not.toHaveBeenCalled();
+  });
+
+  it('should not emit selected coordinates when selection is not used', async () => {
+    await createMap({ showEvents: false });
+    const emitted: unknown[] = [];
+    component.locationSelect.subscribe((point) => emitted.push(point));
+
+    clickMap(-17.4, -66.1);
+
+    expect(emitted).toEqual([]);
+  });
+
+  it('should emit the clicked coordinates when selectable is true', async () => {
+    await createMap({ showEvents: false, selectable: true });
+    const emitted: unknown[] = [];
+    component.locationSelect.subscribe((point) => emitted.push(point));
+
+    clickMap(-17.4, -66.1);
+
+    expect(emitted).toEqual([[-17.4, -66.1]]);
+  });
+
+  it('should stop emitting coordinates when selectable is turned off', async () => {
+    await createMap({ showEvents: false, selectable: true });
+    const emitted: unknown[] = [];
+    component.locationSelect.subscribe((point) => emitted.push(point));
+
+    fixture.componentRef.setInput('selectable', false);
+    fixture.detectChanges();
+    clickMap(-17.4, -66.1);
+
+    expect(emitted).toEqual([]);
+  });
+
+  it('should start emitting coordinates when selectable is turned on later', async () => {
+    await createMap({ showEvents: false });
+    const emitted: unknown[] = [];
+    component.locationSelect.subscribe((point) => emitted.push(point));
+
+    fixture.componentRef.setInput('selectable', true);
+    fixture.detectChanges();
+    clickMap(-17.42, -66.13);
+
+    expect(emitted).toEqual([[-17.42, -66.13]]);
+  });
+
+  it('should draw, move and remove the selected location marker', async () => {
+    await createMap({ showEvents: false, selectedLocation: [-17.4, -66.1] });
+    expect(L.circleMarker).toHaveBeenCalledWith(
+      [-17.4, -66.1],
+      expect.objectContaining({ className: 'selected-location-marker' }),
+    );
+
+    fixture.componentRef.setInput('selectedLocation', [-17.41, -66.12]);
+    fixture.detectChanges();
+    expect(markerMock.setLatLng).toHaveBeenCalledWith([-17.41, -66.12]);
+
+    fixture.componentRef.setInput('selectedLocation', null);
+    fixture.detectChanges();
+    expect(markerMock.remove).toHaveBeenCalled();
+  });
+
+  it('should show the selection cursor only while selectable is true', async () => {
+    await createMap({ showEvents: false, selectable: true });
+    const canvas: HTMLElement = fixture.nativeElement.querySelector('[data-testid="map-canvas"]');
+    expect(canvas.classList.contains('map-selectable')).toBe(true);
+
+    fixture.componentRef.setInput('selectable', false);
+    fixture.detectChanges();
+    expect(canvas.classList.contains('map-selectable')).toBe(false);
   });
 });

@@ -20,6 +20,7 @@ vi.mock('leaflet', () => {
     setLatLng: vi.fn().mockReturnThis(),
     setContent: vi.fn().mockReturnThis(),
     openOn: vi.fn().mockReturnThis(),
+    update: vi.fn().mockReturnThis(),
     close: vi.fn(),
     getElement: vi.fn(() => document.createElement('div')),
   };
