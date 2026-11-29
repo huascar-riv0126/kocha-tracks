@@ -1,20 +1,109 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+
 import { ForumPage } from './forum-page';
 import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
+import { ConversationService } from '../conversation-service';
+import { MessageService } from '../message-service';
+import { ForumConversation } from '../forum-conversation-card/conversation-model';
+import { ForumMessage } from '../forum-message-card/message-model';
+import {
+  ConversationServiceStub,
+  MessageServiceStub,
+  StringsServiceStub,
+} from '@testutils/stubs';
+
+const API_CONVERSATIONS: ForumConversation[] = [
+  {
+    id: 1,
+    title: 'Bloqueo en Av. Ayacucho y Heroínas — manifestación magisterial',
+    severity: 'high',
+    status: 'active',
+    commentCount: 14,
+    createdAt: new Date(Date.now() - 25 * 60_000),
+  },
+  {
+    id: 2,
+    title: 'Corte de agua en zona Norte deja sin servicio a 3 barrios',
+    severity: 'medium',
+    status: 'confirmation',
+    commentCount: 7,
+    createdAt: new Date(Date.now() - 2 * 3_600_000),
+  },
+  {
+    id: 3,
+    title: 'Desvío por obras en circunvalación — tráfico fluye con normalidad',
+    severity: 'low',
+    status: 'finished',
+    commentCount: 3,
+    createdAt: new Date(Date.now() - 86_400_000),
+  },
+];
+
+const API_MESSAGES: ForumMessage[] = [
+  {
+    id: 1,
+    author: 'María López',
+    role: 'moderator',
+    postedAt: new Date(Date.now() - 20 * 60_000),
+    body: 'Confirmado. Hay corte total en Ayacucho desde las 09:00.',
+    agreeCount: 12,
+  },
+  {
+    id: 2,
+    author: 'Carlos Mendoza',
+    role: 'verified',
+    postedAt: new Date(Date.now() - 15 * 60_000),
+    body: 'Paso por la zona, el bloqueo llega hasta la esquina con Baptista.',
+    agreeCount: 5,
+  },
+  {
+    id: 3,
+    author: 'Ana Flores',
+    role: 'citizen',
+    postedAt: new Date(Date.now() - 8 * 60_000),
+    body: '¿Alguien sabe si también están afectando la salida al norte?',
+    agreeCount: 2,
+  },
+];
 
 describe('ForumPage', () => {
   let fixture: ComponentFixture<ForumPage>;
   let component: ForumPage;
+  let conversationService: ConversationServiceStub;
+  let messageService: MessageServiceStub;
 
   beforeEach(async () => {
+    conversationService = new ConversationServiceStub();
+    conversationService.getAll.mockReturnValue(of(API_CONVERSATIONS.map((item) => ({ ...item }))));
+
+    messageService = new MessageServiceStub();
+    messageService.getByConversationId.mockReturnValue(of(API_MESSAGES.map((item) => ({ ...item }))));
+    messageService.create.mockImplementation((request: unknown) => {
+      const content = (request as { content: string }).content;
+      return of({
+        id: 99,
+        author: 'Usuario',
+        role: 'citizen',
+        postedAt: new Date(),
+        body: content,
+        agreeCount: 0,
+      });
+    });
+
     await TestBed.configureTestingModule({
       imports: [ForumPage],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      providers: [
+        { provide: StringsService, useClass: StringsServiceStub },
+        { provide: ConversationService, useValue: conversationService },
+        { provide: MessageService, useValue: messageService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ForumPage);
     component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
   });
 
@@ -22,6 +111,13 @@ describe('ForumPage', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should load conversations and messages from the API', () => {
+    expect(conversationService.getAll).toHaveBeenCalled();
+    expect(messageService.getByConversationId).toHaveBeenCalledWith(1);
+    expect(component.conversations()).toHaveLength(3);
+    expect(component.messages()).toHaveLength(3);
   });
 
   it('should render the sidebar', () => {
@@ -41,16 +137,18 @@ describe('ForumPage', () => {
 
   // — Lista de conversaciones ————————————————————————————————————
 
-  it('should render all mock conversations in the sidebar', () => {
+  it('should render all API conversations in the sidebar', () => {
     const items = fixture.nativeElement.querySelectorAll('[data-testid="conversation-item"]');
     expect(items.length).toBe(3);
   });
 
-  it('should select a conversation when clicking an item', () => {
+  it('should select a conversation and load its messages when clicking an item', () => {
     const items = fixture.nativeElement.querySelectorAll('[data-testid="conversation-item"]') as NodeListOf<HTMLElement>;
     items[1].click();
     fixture.detectChanges();
-    expect(component.selectedConversation().id).toBe(2);
+
+    expect(component.selectedConversation()?.id).toBe(2);
+    expect(messageService.getByConversationId).toHaveBeenCalledWith(2);
   });
 
   // — Búsqueda ————————————————————————————————————————————————————
@@ -99,7 +197,7 @@ describe('ForumPage', () => {
 
   it('should render the detail header with selected conversation title', () => {
     const title = fixture.nativeElement.querySelector('[data-testid="detail-title"]') as HTMLElement;
-    expect(title.textContent?.trim()).toBe(component.selectedConversation().title);
+    expect(title.textContent?.trim()).toBe(component.selectedConversation()?.title);
   });
 
   it('should render the messages section', () => {
@@ -107,7 +205,7 @@ describe('ForumPage', () => {
     expect(section).toBeTruthy();
   });
 
-  it('should render all mock messages', () => {
+  it('should render all messages returned by the API', () => {
     const items = fixture.nativeElement.querySelectorAll('[data-testid="message-item"]');
     expect(items.length).toBe(3);
   });
@@ -135,7 +233,7 @@ describe('ForumPage', () => {
     expect(textarea).toBeTruthy();
   });
 
-  it('should render the submit button disabled', () => {
+  it('should render the submit button disabled until there is text', () => {
     const btn = fixture.nativeElement.querySelector('[data-testid="comment-submit"]') as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
   });
@@ -146,5 +244,24 @@ describe('ForumPage', () => {
     textarea.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(component.newComment()).toBe('Mi comentario de prueba');
+  });
+
+  it('should post a new comment through the API', () => {
+    component.newComment.set('  Comentario enviado  ');
+    fixture.detectChanges();
+    const btn = fixture.nativeElement.querySelector('[data-testid="comment-submit"]') as HTMLButtonElement;
+    expect(btn.disabled).toBe(false);
+
+    btn.click();
+    fixture.detectChanges();
+
+    expect(messageService.create).toHaveBeenCalledWith({
+      authorId: 1,
+      conversationId: 1,
+      content: 'Comentario enviado',
+    });
+    expect(component.newComment()).toBe('');
+    expect(component.messages()).toHaveLength(4);
+    expect(component.conversations()[0].commentCount).toBe(15);
   });
 });

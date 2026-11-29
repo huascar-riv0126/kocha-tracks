@@ -1,8 +1,13 @@
-import { afterNextRender, Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnDestroy, signal } from '@angular/core';
+import { pendingUntilEvent, toObservable } from '@angular/core/rxjs-interop';
+import { catchError, finalize, of, Subscription, switchMap, tap } from 'rxjs';
 import { MapView } from '../../map-view/map-view';
 import { ZonesList } from '../zones-list/zones-list';
 import { ZoneConfig } from '../zone-config/zone-config';
 import { GetStringsPipe } from '../../../core/strings/get-strings-pipe';
+import { apiErrorKey, ApiError, asApiError } from '../../../core/api/api-error.model';
+import { toZoneRequest } from '../../../core/api/mappers/zone.mapper';
+import { currentUser } from '../../../user/user-service';
 import {
   LatLng,
   Zone,
@@ -11,10 +16,10 @@ import {
   ZoneType,
   ZONE_RADIUS_DEFAULT,
 } from '../zone.model';
-import { ZONES_MOCK } from '../zones-mock';
-import { loadZones, saveZones } from '../zones-storage';
+import { ZonesService } from '../zones-service';
 
-const INITIAL_ZONE = ZONES_MOCK[0];
+/** Fallback while there is no authenticated session; the backend requires a creator id. */
+const DEFAULT_ZONE_USER_ID = 1;
 
 @Component({
   selector: 'app-zones-page',
@@ -23,9 +28,17 @@ const INITIAL_ZONE = ZONES_MOCK[0];
   templateUrl: './zones-page.html',
   styleUrl: './zones-page.css',
 })
-export class ZonesPage {
-  readonly zones = signal<Zone[]>(ZONES_MOCK);
-  readonly selectedId = signal<number | null>(INITIAL_ZONE.id);
+export class ZonesPage implements OnDestroy {
+  private readonly zonesService = inject(ZonesService);
+  private readonly subscriptions = new Subscription();
+  private readonly refresh = signal(0);
+  private readonly requestError = signal<ApiError | null>(null);
+
+  readonly zones = signal<Zone[]>([]);
+  readonly loading = signal(true);
+  readonly saving = signal(false);
+
+  readonly selectedId = signal<number | null>(null);
   readonly editingId = signal<number | null>(null);
   readonly creating = signal(false);
 
@@ -35,16 +48,39 @@ export class ZonesPage {
   readonly draftRadius = signal<number>(ZONE_RADIUS_DEFAULT);
 
   constructor() {
-    afterNextRender(() => {
-      const stored = loadZones();
-      if (!stored) return;
+    // Una sola petición GET por refresh: un único suscriptor con `switchMap`.
+    this.subscriptions.add(
+      toObservable(this.refresh)
+        .pipe(
+          switchMap(() =>
+            this.zonesService.getZones().pipe(
+              tap(() => this.requestError.set(null)),
+              catchError((error: unknown) => {
+                this.requestError.set(asApiError(error));
+                return of<Zone[]>([]);
+              }),
+              finalize(() => this.loading.set(false)),
+            ),
+          ),
+          pendingUntilEvent(),
+        )
+        .subscribe((zones) => this.zones.set(zones)),
+    );
 
-      this.zones.set(stored);
-      if (!stored.some((zone) => zone.id === this.selectedId())) {
-        this.selectedId.set(stored[0]?.id ?? null);
+    // Conserva una selección válida tras recargar; solo la limpia si su zona desapareció.
+    effect(() => {
+      const zones = this.zones();
+      const selectedId = this.selectedId();
+      if (!zones.some((zone) => zone.id === selectedId)) {
+        this.selectedId.set(zones[0]?.id ?? null);
       }
     });
   }
+
+  readonly errorKey = computed(() => {
+    const error = this.requestError();
+    return error ? apiErrorKey(error) : null;
+  });
 
   readonly editingZone = computed(
     () => this.zones().find((zone) => zone.id === this.editingId()) ?? null,
@@ -98,10 +134,26 @@ export class ZonesPage {
   }
 
   onDeleteZone(zone: Zone): void {
-    this.zones.update((zones) => zones.filter((item) => item.id !== zone.id));
-    saveZones(this.zones());
-    if (this.selectedId() === zone.id) this.selectedId.set(null);
-    if (this.editingId() === zone.id) this.editingId.set(null);
+    this.saving.set(true);
+    this.requestError.set(null);
+    this.subscriptions.add(
+      this.zonesService.deleteZone(zone.id).subscribe({
+        next: () => {
+          this.saving.set(false);
+          if (this.selectedId() === zone.id) this.selectedId.set(null);
+          if (this.editingId() === zone.id) {
+            this.editingId.set(null);
+            this.creating.set(false);
+            this.resetDraft();
+          }
+          this.reload();
+        },
+        error: (error: unknown) => {
+          this.saving.set(false);
+          this.requestError.set(asApiError(error));
+        },
+      }),
+    );
   }
 
   onMapClick(point: LatLng): void {
@@ -133,53 +185,50 @@ export class ZonesPage {
 
   onSave(draft: ZoneDraft): void {
     const editingId = this.editingId();
-    const center = draft.type === 'radio' ? (draft.center ?? undefined) : undefined;
-    const geometry = draft.type === 'polygon' ? [...draft.points] : undefined;
+    const request = toZoneRequest(draft, this.userId());
+    const operation =
+      editingId !== null
+        ? this.zonesService.updateZone(editingId, request)
+        : this.zonesService.createZone(request);
 
-    if (editingId !== null) {
-      this.zones.update((zones) =>
-        zones.map((zone) =>
-          zone.id === editingId
-            ? {
-                ...zone,
-                name: draft.name,
-                type: draft.type,
-                center,
-                radiusMeters: draft.type === 'radio' ? draft.radiusMeters : undefined,
-                geometry,
-              }
-            : zone,
-        ),
-      );
-      saveZones(this.zones());
-      this.selectedId.set(editingId);
-      this.editingId.set(null);
-      this.creating.set(false);
-      this.resetDraft();
-      return;
-    }
-
-    const created: Zone = {
-      id: this.nextZoneId(),
-      name: draft.name,
-      type: draft.type,
-      center,
-      radiusMeters: draft.type === 'radio' ? draft.radiusMeters : undefined,
-      geometry,
-      activeEventsCount: 0,
-    };
-    this.zones.update((zones) => [...zones, created]);
-    saveZones(this.zones());
-    this.selectedId.set(created.id);
-    this.editingId.set(null);
-    this.creating.set(false);
-    this.resetDraft();
+    this.saving.set(true);
+    this.requestError.set(null);
+    this.subscriptions.add(
+      operation.subscribe({
+        next: (savedZone) => {
+          this.saving.set(false);
+          this.selectedId.set(savedZone.id);
+          this.editingId.set(null);
+          this.creating.set(false);
+          this.resetDraft();
+          // Una sola recarga controlada para reflejar el estado del servidor.
+          this.reload();
+        },
+        error: (error: unknown) => {
+          this.saving.set(false);
+          this.requestError.set(asApiError(error));
+        },
+      }),
+    );
   }
 
   onCancel(): void {
     this.creating.set(false);
     this.editingId.set(null);
     this.resetDraft();
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
+  }
+
+  private reload(): void {
+    this.loading.set(true);
+    this.refresh.update((value) => value + 1);
+  }
+
+  private userId(): number {
+    return currentUser()?.id ?? DEFAULT_ZONE_USER_ID;
   }
 
   private syncDraftFromZone(zone: Zone): void {
@@ -194,10 +243,6 @@ export class ZonesPage {
     this.draftCenter.set(null);
     this.draftPoints.set([]);
     this.draftRadius.set(ZONE_RADIUS_DEFAULT);
-  }
-
-  private nextZoneId(): number {
-    return this.zones().reduce((max, zone) => Math.max(max, zone.id), 1000) + 1;
   }
 
   private buildDraftOverlay(id: number | 'draft', draft: boolean): ZoneMapOverlay | null {

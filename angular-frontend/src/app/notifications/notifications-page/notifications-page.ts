@@ -1,11 +1,19 @@
 import { NgClass } from '@angular/common';
-import { Component, computed, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { apiErrorKey, asApiError, ApiError } from '../../core/api/api-error.model';
 import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { NotificationService } from '../notification-service';
 import { NotificationList } from '../notification-list/notification-list';
 import { AppNotification } from '../notification.model';
+import { currentUser } from '../../user/user-service';
 
 export type NotificationFilterKey =
-  'all' | 'unread' | 'new' | 'updates' | 'confirmations' | 'ended';
+  | 'all'
+  | 'unread'
+  | 'new'
+  | 'updates'
+  | 'confirmations'
+  | 'ended';
 
 export interface NotificationFilter {
   key: NotificationFilterKey;
@@ -21,70 +29,8 @@ const FILTER_QUERIES: Record<NotificationFilterKey, string> = {
   ended: 'finalizacion',
 };
 
-function daysAgo(days: number): Date {
-  const date = new Date();
-  date.setHours(12, 0, 0, 0);
-  date.setDate(date.getDate() - days);
-  return date;
-}
-
-// Example data until the notifications HTTP service is wired in a later story.
-const INITIAL_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: 'notification-1',
-    type: 'new_event',
-    title: 'Nuevo reporte de deslizamiento en la Zona Norte',
-    description: 'Vecinos reportaron movimiento de tierra tras las lluvias de la mañana.',
-    read: false,
-    createdAt: daysAgo(0),
-    zoneName: 'Zona Norte',
-  },
-  {
-    id: 'notification-2',
-    type: 'event_update',
-    title: 'Actualización del bloqueo en Av. América',
-    description: 'El tránsito se normaliza gradualmente en ambos sentidos.',
-    read: true,
-    createdAt: daysAgo(0),
-    zoneName: 'Centro',
-  },
-  {
-    id: 'notification-3',
-    type: 'event_update',
-    title: 'Modificación en la ruta de evacuación',
-    description: 'La ruta alterna fue habilitada por Protección Civil.',
-    read: false,
-    createdAt: daysAgo(1),
-    zoneName: 'Zona Sur',
-  },
-  {
-    id: 'notification-4',
-    type: 'new_event',
-    title: 'Confirmación de reporte vecinal',
-    description: 'El reporte fue verificado por la autoridad municipal.',
-    read: false,
-    createdAt: daysAgo(1),
-    zoneName: 'Zona Oeste',
-  },
-  {
-    id: 'notification-5',
-    type: 'event_end',
-    title: 'Finalización de obras en Av. Blanco Galindo',
-    description: 'Los trabajos concluyeron y el tránsito fue restablecido.',
-    read: true,
-    createdAt: daysAgo(3),
-    zoneName: 'Zona Norte',
-  },
-  {
-    id: 'notification-6',
-    type: 'event_end',
-    title: 'Cierre de vía finalizado',
-    description: 'La vía fue reabierta después de la inspección técnica.',
-    read: false,
-    createdAt: daysAgo(5),
-    zoneName: 'Zona Este',
-  },
-];
+/** Fallback while there is no authenticated session. */
+const DEFAULT_USER_ID = 1;
 
 @Component({
   selector: 'app-notifications-page',
@@ -93,11 +39,15 @@ const INITIAL_NOTIFICATIONS: AppNotification[] = [
   templateUrl: './notifications-page.html',
 })
 export class NotificationsPage {
+  private readonly notificationService = inject(NotificationService);
+
   readonly notificationList = viewChild.required(NotificationList);
 
   readonly activeFilter = signal<NotificationFilterKey>('all');
-  readonly notifications = signal<AppNotification[]>(INITIAL_NOTIFICATIONS);
-  readonly loading = signal(false);
+  readonly notifications = signal<AppNotification[]>([]);
+  readonly loading = signal(true);
+  readonly mutating = signal(false);
+  readonly requestError = signal<ApiError | null>(null);
 
   readonly filters: NotificationFilter[] = [
     { key: 'all', labelKey: 'notifications.filter.all' },
@@ -116,22 +66,76 @@ export class NotificationsPage {
     () => this.notifications().filter((notification) => !notification.read).length,
   );
 
+  readonly errorKey = computed(() => {
+    const error = this.requestError();
+    return error ? apiErrorKey(error) : null;
+  });
+
+  constructor() {
+    this.load();
+  }
+
   selectFilter(key: NotificationFilterKey): void {
     this.activeFilter.set(key);
     this.notificationList().filterByText(FILTER_QUERIES[key]);
   }
 
   onCardClick(notification: AppNotification): void {
-    this.notifications.update((notifications) =>
-      notifications.map((current) =>
-        current.id === notification.id ? { ...current, read: true } : current,
-      ),
-    );
+    if (notification.read || this.mutating()) return;
+
+    this.mutating.set(true);
+    this.requestError.set(null);
+    this.notificationService.markAsRead(this.userId(), Number(notification.id)).subscribe({
+      next: () => {
+        this.markLocally(notification.id);
+        this.mutating.set(false);
+      },
+      error: (error: unknown) => {
+        this.mutating.set(false);
+        this.requestError.set(asApiError(error));
+      },
+    });
   }
 
   markAllAsRead(): void {
-    this.notifications.update((notifications) =>
-      notifications.map((notification) => ({ ...notification, read: true })),
+    if (this.mutating() || this.unreadCount() === 0) return;
+
+    this.mutating.set(true);
+    this.requestError.set(null);
+    this.notificationService.markAllAsRead(this.userId()).subscribe({
+      next: () => {
+        this.notifications.update((items) => items.map((item) => ({ ...item, read: true })));
+        this.mutating.set(false);
+      },
+      error: (error: unknown) => {
+        this.mutating.set(false);
+        this.requestError.set(asApiError(error));
+      },
+    });
+  }
+
+  private load(): void {
+    this.loading.set(true);
+    this.requestError.set(null);
+    this.notificationService.getByUserId(this.userId()).subscribe({
+      next: (notifications) => {
+        this.notifications.set(notifications);
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        this.requestError.set(asApiError(error));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  private markLocally(id: string): void {
+    this.notifications.update((items) =>
+      items.map((item) => (item.id === id ? { ...item, read: true } : item)),
     );
+  }
+
+  private userId(): number {
+    return currentUser()?.id ?? DEFAULT_USER_ID;
   }
 }
