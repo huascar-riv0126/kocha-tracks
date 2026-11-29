@@ -2,11 +2,9 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners, isDevMode } from
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { provideClientHydration } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
-import { provideStrings } from './core/strings/strings-provider/strings-provider';
 import { routes } from './app.routes';
 import { TranslocoHttpLoader } from './transloco-loader';
-import { provideTransloco, provideTranslocoMissingHandler } from '@jsverse/transloco';
-import { StringsFallbackMissingHandler } from './core/strings/strings-fallback-missing-handler';
+import { provideTransloco } from '@jsverse/transloco';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -18,7 +16,6 @@ export const appConfig: ApplicationConfig = {
     ),
     provideHttpClient(),
     provideClientHydration(),
-    provideStrings(),
     provideTransloco({
       config: {
         availableLangs: ['es', 'en'],
@@ -29,6 +26,5 @@ export const appConfig: ApplicationConfig = {
       },
       loader: TranslocoHttpLoader,
     }),
-    provideTranslocoMissingHandler(StringsFallbackMissingHandler),
   ],
 };
