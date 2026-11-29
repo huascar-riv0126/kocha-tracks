@@ -4,7 +4,6 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,7 +14,6 @@ import hre.dev.springboot_backend.dto.UserResponseDTO;
 import hre.dev.springboot_backend.service.UserService;
 
 @RestController
-@CrossOrigin(origins = "*")
 @RequestMapping("api/v1/auth")
 public class AuthController {
 
