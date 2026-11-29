@@ -1,4 +1,4 @@
-s# Kocha Tracks
+# Kocha Tracks
 
 Kocha Tracks es un proyecto full-stack que permite a los usuarios consultar sobre eventos que afectan la transitabilidad de las calles de Cochabamba, sin requerir tener el GPS activo en todo momento ni iniciar sesión. 
 
@@ -124,7 +124,7 @@ Abre `http://localhost:4200`. Algunas rutas para explorar son `/map`, `/fuentes`
 
 La URL base de la API se define en `angular-frontend/src/environments/environment.ts` (desarrollo: `http://localhost:8080`) y se sustituye por `environment.production.ts` (producción: `https://kocha-tracks.onrender.com`) durante `npm run build`. Para compilar con la configuración de desarrollo usa `npm run build:dev`. `npm start` ya sirve con esa configuración. El backend toma sus orígenes CORS de `cors.allowed-origins`, que puede sobreescribirse con la variable de entorno `CORS_ALLOWED_ORIGINS` (lista separada por comas); por defecto permite `4200`, `4000` y el dominio de Netlify, e incluye `PATCH`.
 
-**Estado actual de la integración:** la URL de la API ya está centralizada y el backend tiene CORS parametrizable, pero eventos, fuentes y zonas del frontend todavía usan datos simulados (`EventMockService`, `SourcesService` y `ZONES_MOCK`). Las pantallas de login/registro no completan un flujo de autenticación contra la API. La interfaz puede arrancar sin el backend; para comprobar el entorno completo, verifica la API por separado.
+**Estado actual de la integración:** el frontend consume la API real en eventos, detalle/historial, mapa, fuentes, reportes, zonas, notificaciones y foro. La URL base se centraliza por entorno y el backend expone CORS parametrizable con `PATCH` permitido. Los mocks quedan únicamente como fixtures de pruebas. La interfaz puede arrancar sin backend, pero los listados mostrarán el estado de error/red; para comprobar el flujo completo, levanta la API y haz login primero.
 
 ### 5. Comprobar el entorno
 
@@ -136,6 +136,22 @@ curl -I http://localhost:4200
 ```
 
 En una base recién creada, la API debe responder `200` con `[]`. El frontend debe responder `200` y mostrar la página en el navegador. Una respuesta `404` en la raíz `http://localhost:8080/` es normal: no hay un controlador para `/`.
+
+Para verificar la integración completa con el backend en marcha, comprueba estos endpoints (tras hacer `POST /api/v1/auth/login` y conservar la sesión si el endpoint lo requiere):
+
+```bash
+curl.exe -i -X POST http://localhost:8080/api/v1/auth/login -H "Content-Type: application/json" -d "{\"email\":\"<correo>\",\"password\":\"<contraseña>\"}"
+curl.exe -i http://localhost:8080/api/v1/events
+curl.exe -i http://localhost:8080/api/v1/sources
+curl.exe -i http://localhost:8080/api/v1/zones
+curl.exe -i http://localhost:8080/api/v1/users/1/notifications
+curl.exe -i http://localhost:8080/api/v1/conversations
+curl.exe -i "http://localhost:8080/api/v1/conversations/messages?conversationId=1"
+curl.exe -i -X PATCH http://localhost:8080/api/v1/users/1/notifications/1/read -H "Origin: http://localhost:4200"
+curl.exe -i -X PATCH http://localhost:8080/api/v1/conversations/messages/1 -H "Origin: http://localhost:4200" -H "Content-Type: application/json" -d "{\"content\":\"Texto actualizado\"}"
+```
+
+El `PATCH` con `Origin: http://localhost:4200` confirma que CORS permite el método. El límite de peticiones es `10/min` para `/api/**` y `5/min` para `/api/v1/sources`; espera entre comprobaciones para no recibir `429`.
 
 Con Compose, también puedes inspeccionar las migraciones aplicadas y las tablas:
 
@@ -151,7 +167,7 @@ Se esperan la migración `1` exitosa y las tablas `employees`, `sources`, `users
 Frontend, desde `angular-frontend`:
 
 ```bash
-npm test -- --watch=false
+npm run test
 npm run build
 ```
 
