@@ -1,13 +1,10 @@
-import { Injectable, inject, signal, isDevMode } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
-const BASE_URL = isDevMode() 
-  ? 'http://localhost:8080' 
-  : 'https://kocha-tracks.onrender.com'; 
-
-export const USERS_API_URL = `${BASE_URL}/api/v1/users`;
-export const LOGIN_API_URL = `${BASE_URL}/api/v1/auth/login`;
+export const USERS_API_URL = `${environment.apiBaseUrl}/api/v1/users`;
+export const LOGIN_API_URL = `${environment.apiBaseUrl}/api/v1/auth/login`;
 
 export interface CreateUserRequest {
   username: string;
