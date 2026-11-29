@@ -19,13 +19,13 @@
         <app-loading-skeleton variant="card" [lines]="3" [label]="'common.loading' | getStrings" />
       }
     </div>
-  } @else if (error()) {
+  } @else if (errorKey(); as error) {
     <p
       class="m-0 rounded-xl border border-dashed border-border-default p-6 text-center text-sm text-txt-secondary"
       role="status"
       data-testid="sources-grid-error"
     >
-      {{ errorKey() | getStrings }}
+      {{ error | getStrings }}
     </p>
   } @else if (sources(); as sources) {
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

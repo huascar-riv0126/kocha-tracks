@@ -2,7 +2,12 @@
   @if (!embedded()) {
   <!-- HU-7: Panel lateral de reportes activos e históricos -->
   <aside class="sidebar-slot" aria-label="Panel lateral de reportes">
-    <app-sidebar-reports (eventSelected)="onSidebarEventSelect($event)"></app-sidebar-reports>
+    <app-sidebar-reports
+      [events]="events() ?? []"
+      [loading]="eventsLoading()"
+      [errorKey]="eventsErrorKey()"
+      (eventSelected)="onSidebarEventSelect($event)"
+    ></app-sidebar-reports>
   </aside>
   }
   <div [id]="mapId()" class="map-canvas" data-testid="map-canvas" role="application" aria-label="Mapa interactivo de Cochabamba"></div>

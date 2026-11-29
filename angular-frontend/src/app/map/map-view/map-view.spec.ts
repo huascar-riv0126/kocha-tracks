@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Router } from '@angular/router';
+import { of } from 'rxjs';
 import { COCHABAMBA_CENTER, COCHABAMBA_ZOOM, MapView, OSM_TILE_URL } from './map-view';
-import { EventMockService } from '../../event/event-mock';
+import { EventService } from '../../event/event-service';
+import { EventMock } from '../../event/event-mock.model';
 import { StringsService } from '../../core/strings/strings-service/strings-service';
 import { STRINGS_LOADER } from '../../core/strings/strings-token';
 import * as L from 'leaflet';
@@ -103,7 +105,12 @@ describe('MapView', () => {
       imports: [MapView],
       providers: [
         { provide: Router, useValue: { navigate: vi.fn() } },
-        { provide: EventMockService, useValue: eventServiceMock },
+        {
+          provide: EventService,
+          useValue: {
+            getAllEvents: () => of(eventServiceMock.getEvents() as EventMock[]),
+          },
+        },
         StringsService,
         {
           provide: STRINGS_LOADER,
@@ -328,7 +335,12 @@ describe('MapView - selección de ubicación (UH-55)', () => {
       imports: [MapView],
       providers: [
         { provide: Router, useValue: { navigate: vi.fn() } },
-        { provide: EventMockService, useValue: eventServiceMock },
+        {
+          provide: EventService,
+          useValue: {
+            getAllEvents: () => of(eventServiceMock.getEvents() as EventMock[]),
+          },
+        },
         StringsService,
         {
           provide: STRINGS_LOADER,

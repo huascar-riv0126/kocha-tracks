@@ -81,3 +81,32 @@ export function mapApiError(error: HttpErrorResponse): ApiError {
 export function catchApiError<T>(): OperatorFunction<T, T> {
   return catchError((error: unknown) => throwError(() => mapApiError(error as HttpErrorResponse)));
 }
+
+/** Normaliza cualquier error lanzado por un servicio para convertirlo en `ApiError`. */
+export function asApiError(error: unknown): ApiError {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    'message' in error
+  ) {
+    return error as ApiError;
+  }
+
+  // Errores de rxjs (`timeout`, `abort`, etc.) no son HttpErrorResponse: son fallos de red.
+  return { status: 0, message: NETWORK_ERROR_MESSAGE };
+}
+
+/** Clave i18n compartida para mostrar errores de API en todas las pantallas. */
+export function apiErrorKey(error: ApiError | null | undefined): string {
+  switch (error?.status) {
+    case 0:
+      return 'common.error.network';
+    case 429:
+      return 'common.error.429';
+    case 500:
+      return 'common.error.500';
+    default:
+      return 'common.error.unknown';
+  }
+}

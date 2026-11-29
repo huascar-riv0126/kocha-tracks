@@ -1,6 +1,5 @@
-import { Component, computed, EventEmitter, OnInit, Output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { EventMockService } from '../../../../event/event-mock';
 import { EventMock } from '../../../../event/event-mock.model';
 import { LoadingSkeleton } from '../../../../shared/loading-skeleton/loading-skeleton';
 import { ReportCardComponent } from '../report-card/report-card';
@@ -11,13 +10,18 @@ import { GetStringsPipe } from '../../../../core/strings/get-strings-pipe';
   standalone: true,
   imports: [CommonModule, LoadingSkeleton, ReportCardComponent, GetStringsPipe],
   templateUrl: './sidebar-reports.html',
-  styleUrl: './sidebar-reports.css'
+  styleUrl: './sidebar-reports.css',
 })
-export class SidebarReportsComponent implements OnInit {
-  @Output() eventSelected = new EventEmitter<EventMock>();
+export class SidebarReportsComponent {
+  /** Eventos compartidos por `MapView`; una sola petición HTTP para mapa y lista. */
+  readonly events = input<readonly EventMock[]>([]);
+  readonly loading = input(false);
+  readonly errorKey = input<string | null>(null);
+
+  readonly eventSelected = output<EventMock>();
 
   readonly activeTab = signal<'activos' | 'historicos'>('activos');
-  selectedCategoryKey: string = 'sidebar.category.all';
+  selectedCategoryKey = 'sidebar.category.all';
   selectedEventId: number | null = 1;
 
   categories = [
@@ -27,23 +31,14 @@ export class SidebarReportsComponent implements OnInit {
     { key: 'sidebar.category.accident', labelKey: 'sidebar.category.accident' },
     { key: 'sidebar.category.roadblock', labelKey: 'sidebar.category.roadblock' },
     { key: 'sidebar.category.protest', labelKey: 'sidebar.category.protest' },
-    { key: 'sidebar.category.other', labelKey: 'sidebar.category.other' }
+    { key: 'sidebar.category.other', labelKey: 'sidebar.category.other' },
   ];
-
-  readonly events = signal<EventMock[]>([]);
-  readonly loading = signal(false);
 
   readonly filteredEvents = computed(() =>
     this.events().filter((event) =>
       this.activeTab() === 'activos' ? event.state === 'activo' : event.state === 'resuelto',
     ),
   );
-
-  constructor(private eventMockService: EventMockService) {}
-
-  ngOnInit(): void {
-    this.events.set(this.eventMockService.getEvents());
-  }
 
   selectTab(tab: 'activos' | 'historicos'): void {
     this.activeTab.set(tab);

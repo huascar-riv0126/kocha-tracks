@@ -52,7 +52,14 @@
 
   <!-- Lista de Tarjetas -->
   <div class="sidebar-cards-scroll flex-1 overflow-y-auto pr-1">
-    @if (loading()) {
+    @if (errorKey(); as error) {
+      <p
+        role="alert"
+        class="m-0 py-6 text-center text-xs text-[var(--color-txt-secondary)]"
+        data-testid="sidebar-reports-error">
+        {{ error | getStrings }}
+      </p>
+    } @else if (loading()) {
       <div class="flex flex-col gap-2" data-testid="sidebar-reports-skeleton">
         @for (placeholder of [1, 2]; track $index) {
           <app-loading-skeleton

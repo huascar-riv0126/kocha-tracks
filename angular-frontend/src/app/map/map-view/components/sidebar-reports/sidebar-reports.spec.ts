@@ -3,16 +3,28 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { SidebarReportsComponent } from './sidebar-reports';
 import { StringsService } from '../../../../core/strings/strings-service/strings-service';
 import { STRINGS_LOADER } from '../../../../core/strings/strings-token';
-import { EventMockService } from '../../../../event/event-mock';
+import { EventMock } from '../../../../event/event-mock.model';
 
 describe('SidebarReportsComponent', () => {
   let component: SidebarReportsComponent;
   let fixture: ComponentFixture<SidebarReportsComponent>;
 
   const mockEvents = [
-    { id: 1, title: 'Bloqueo Activo', state: 'activo', elapsedTime: '10 min', coordinates: [-17.38, -66.15] as [number, number] },
-    { id: 2, title: 'Bloqueo Resuelto', state: 'resuelto', elapsedTime: '1 hora', coordinates: [-17.39, -66.16] as [number, number] },
-  ];
+    {
+      id: 1,
+      title: 'Bloqueo Activo',
+      state: 'activo',
+      elapsedTime: '10 min',
+      coordinates: [-17.38, -66.15] as [number, number],
+    },
+    {
+      id: 2,
+      title: 'Bloqueo Resuelto',
+      state: 'resuelto',
+      elapsedTime: '1 hora',
+      coordinates: [-17.39, -66.16] as [number, number],
+    },
+  ] as EventMock[];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -23,14 +35,11 @@ describe('SidebarReportsComponent', () => {
           provide: STRINGS_LOADER,
           useValue: { load: () => Promise.resolve({}) },
         },
-        {
-          provide: EventMockService,
-          useValue: { getEvents: () => mockEvents },
-        },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SidebarReportsComponent);
+    fixture.componentRef.setInput('events', mockEvents);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -51,7 +60,7 @@ describe('SidebarReportsComponent', () => {
   });
 
   it('should show skeletons and hide the empty message while loading', () => {
-    component.loading.set(true);
+    fixture.componentRef.setInput('loading', true);
     fixture.detectChanges();
 
     expect(
@@ -64,7 +73,7 @@ describe('SidebarReportsComponent', () => {
   });
 
   it('should show the reports empty message when there are no reports', () => {
-    component.events.set([]);
+    fixture.componentRef.setInput('events', []);
     fixture.detectChanges();
 
     expect(
@@ -72,5 +81,18 @@ describe('SidebarReportsComponent', () => {
     ).toBe('sidebarReports.empty');
     expect(fixture.nativeElement.textContent).not.toContain('map.empty');
     expect(fixture.nativeElement.textContent).not.toContain('sources.empty');
+  });
+
+  it('should show the friendly API error instead of the empty message', () => {
+    fixture.componentRef.setInput('events', []);
+    fixture.componentRef.setInput('errorKey', 'common.error.429');
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="sidebar-reports-error"]')?.textContent?.trim(),
+    ).toBe('common.error.429');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="sidebar-reports-empty"]'),
+    ).toBeNull();
   });
 });

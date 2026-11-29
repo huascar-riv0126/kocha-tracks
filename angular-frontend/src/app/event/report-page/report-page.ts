@@ -1,6 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, computed, inject, signal, WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
+import { apiErrorKey, ApiError, asApiError } from '../../core/api/api-error.model';
 import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
 import { MapView } from '../../map/map-view/map-view';
 import { LatLng } from '../../map/zones/zone.model';
@@ -70,6 +71,13 @@ export class ReportPage {
   readonly selectingOnMap = signal(false);
   /** Muestra el mensaje de confirmación después de un envío exitoso. */
   readonly submitted = signal(false);
+  /** Evita envíos duplicados mientras la API responde. */
+  readonly submitting = signal(false);
+  readonly submitError = signal<ApiError | null>(null);
+  readonly submitErrorKey = computed(() => {
+    const error = this.submitError();
+    return error ? apiErrorKey(error) : null;
+  });
 
   private readonly touched = signal<ReadonlySet<RequiredField>>(new Set());
 
@@ -115,18 +123,18 @@ export class ReportPage {
 
   onTextInput(field: TextField, event: Event): void {
     this.textFields[field].set((event.target as HTMLInputElement | HTMLTextAreaElement).value);
-    this.submitted.set(false);
+    this.clearSubmitFeedback();
   }
 
   onCategoryChange(event: Event): void {
     this.category.set((event.target as HTMLSelectElement).value as EventCategory | '');
     this.touch('category');
-    this.submitted.set(false);
+    this.clearSubmitFeedback();
   }
 
   selectSeverity(value: Severity): void {
     this.severity.set(value);
-    this.submitted.set(false);
+    this.clearSubmitFeedback();
   }
 
   toggleMapSelection(): void {
@@ -136,7 +144,7 @@ export class ReportPage {
   onLocationSelect(point: LatLng): void {
     this.mapLocation.set(point);
     this.touch('location');
-    this.submitted.set(false);
+    this.clearSubmitFeedback();
   }
 
   onSubmit(event: Event): void {
@@ -158,9 +166,18 @@ export class ReportPage {
       notes: this.optional(this.notes()),
     };
 
-    this.reportService.submitReport(report).subscribe(() => {
-      this.resetForm();
-      this.submitted.set(true);
+    this.submitting.set(true);
+    this.submitError.set(null);
+    this.reportService.submitReport(report).subscribe({
+      next: () => {
+        this.submitting.set(false);
+        this.resetForm();
+        this.submitted.set(true);
+      },
+      error: (error: unknown) => {
+        this.submitting.set(false);
+        this.submitError.set(asApiError(error));
+      },
     });
   }
 
@@ -172,6 +189,11 @@ export class ReportPage {
       return;
     }
     void this.router.navigateByUrl('/');
+  }
+
+  private clearSubmitFeedback(): void {
+    this.submitted.set(false);
+    this.submitError.set(null);
   }
 
   private resetForm(): void {

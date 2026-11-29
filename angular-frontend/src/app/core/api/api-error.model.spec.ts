@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { mapApiError } from './api-error.model';
+import { apiErrorKey, asApiError, mapApiError } from './api-error.model';
 
 function httpError(status: number, error: unknown): HttpErrorResponse {
   return new HttpErrorResponse({ status, error });
@@ -36,5 +36,23 @@ describe('mapApiError', () => {
 
   it('acepta cuerpos de error como texto plano', () => {
     expect(mapApiError(httpError(418, 'Mensaje plano')).message).toBe('Mensaje plano');
+  });
+});
+
+describe('asApiError y apiErrorKey', () => {
+  it('respeta un ApiError ya emitido por un servicio', () => {
+    const error = { status: 429, message: 'Demasiadas peticiones' };
+    expect(asApiError(error)).toBe(error);
+    expect(apiErrorKey(error)).toBe('common.error.429');
+  });
+
+  it('convierte errores desconocidos en error de red', () => {
+    expect(asApiError(new Error('boom')).status).toBe(0);
+    expect(apiErrorKey(asApiError(new Error('boom')))).toBe('common.error.network');
+  });
+
+  it('usa una clave genérica cuando no hay error', () => {
+    expect(apiErrorKey(null)).toBe('common.error.unknown');
+    expect(apiErrorKey({ status: 400, message: 'bad request' })).toBe('common.error.unknown');
   });
 });

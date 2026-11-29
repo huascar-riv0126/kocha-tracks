@@ -7,31 +7,36 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
+import { firstValueFrom, of, throwError, type Observable } from 'rxjs';
 import { eventResolver } from './event-resolver';
 import { EventMock } from './event-mock.model';
-import { EventMockService } from './event-mock';
+import { EventService } from './event-service';
+import { ApiError } from '../core/api/api-error.model';
 
-const executeResolver: ResolveFn<EventMock> = (...resolverParameters) =>
+const executeResolver: ResolveFn<unknown> = (...resolverParameters) =>
   TestBed.runInInjectionContext(() => eventResolver(...resolverParameters));
 
 const notFoundUrlTree = { url: '/404' } as unknown as UrlTree;
 const existingEvent = { id: 1 } as unknown as EventMock;
 
 let eventToReturn: EventMock | undefined;
+let errorToThrow: ApiError | undefined;
 let requestedIds: number[];
 let parsedUrls: string[];
 
-function resolve(eventId?: string): EventMock | RedirectCommand {
+async function resolve(eventId?: string): Promise<EventMock | RedirectCommand> {
   const route = {
     paramMap: {
       get: (key: string) => (key === 'eventId' && eventId !== undefined ? eventId : null),
     },
   } as unknown as ActivatedRouteSnapshot;
 
-  return executeResolver(route, {} as RouterStateSnapshot) as EventMock | RedirectCommand;
+  return (await firstValueFrom(
+    executeResolver(route, {} as RouterStateSnapshot) as Observable<unknown>,
+  )) as EventMock | RedirectCommand;
 }
 
-function expectRedirectToNotFound(result: EventMock | RedirectCommand) {
+function expectRedirectToNotFound(result: EventMock | RedirectCommand): void {
   expect(result).toBeInstanceOf(RedirectCommand);
 
   const command = result as RedirectCommand;
@@ -43,17 +48,20 @@ function expectRedirectToNotFound(result: EventMock | RedirectCommand) {
 describe('eventResolver', () => {
   beforeEach(() => {
     eventToReturn = undefined;
+    errorToThrow = undefined;
     requestedIds = [];
     parsedUrls = [];
 
     TestBed.configureTestingModule({
       providers: [
         {
-          provide: EventMockService,
+          provide: EventService,
           useValue: {
-            getEvent: (id: number) => {
+            getEventById: (id: number) => {
               requestedIds.push(id);
-              return eventToReturn;
+              return errorToThrow
+                ? throwError(() => errorToThrow)
+                : of(eventToReturn as EventMock);
             },
           },
         },
@@ -71,44 +79,51 @@ describe('eventResolver', () => {
   });
 
   describe('when the id is valid', () => {
-    it('returns the event provided by the service', () => {
+    it('returns the event provided by the HTTP service', async () => {
       eventToReturn = existingEvent;
 
-      expect(resolve('1')).toBe(existingEvent);
+      expect(await resolve('1')).toBe(existingEvent);
       expect(parsedUrls).toEqual([]);
     });
 
-    it('requests the event using the id converted to a number', () => {
+    it('requests the event using the id converted to a number', async () => {
       eventToReturn = existingEvent;
 
-      resolve('42');
+      await resolve('42');
 
       expect(requestedIds).toEqual([42]);
     });
 
-    it('accepts the maximum length of 10 digits', () => {
-      resolve('9999999999');
+    it('accepts the maximum length of 10 digits', async () => {
+      await resolve('9999999999');
 
       expect(requestedIds).toEqual([9999999999]);
     });
 
-    it('redirects to /404 when the service finds no event', () => {
-      eventToReturn = undefined;
+    it('redirects to /404 when the API responds with 404', async () => {
+      errorToThrow = { status: 404, message: 'No encontramos la información que buscas.' };
 
-      expectRedirectToNotFound(resolve('999'));
+      expectRedirectToNotFound(await resolve('999'));
       expect(requestedIds).toEqual([999]);
+    });
+
+    it('propagates API failures other than 404', async () => {
+      errorToThrow = { status: 429, message: 'Demasiadas peticiones' };
+
+      await expect(resolve('7')).rejects.toEqual(errorToThrow);
+      expect(parsedUrls).toEqual([]);
     });
   });
 
   describe('when the id is missing or invalid', () => {
-    it('redirects to /404 without querying the service when the id is missing', () => {
-      expectRedirectToNotFound(resolve());
+    it('redirects to /404 without querying the service when the id is missing', async () => {
+      expectRedirectToNotFound(await resolve());
       expect(requestedIds).toEqual([]);
     });
 
     for (const id of ['', '-1', '0', 'text', '1.5', '01', ' 1', '1 ', '12345678901']) {
-      it(`redirects to /404 without querying the service for id "${id}"`, () => {
-        expectRedirectToNotFound(resolve(id));
+      it(`redirects to /404 without querying the service for id "${id}"`, async () => {
+        expectRedirectToNotFound(await resolve(id));
         expect(requestedIds).toEqual([]);
       });
     }
