@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { ForumPage } from './forum-page';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
 import { ConversationService } from '../conversation-service';
 import { MessageService } from '../message-service';
 import { ForumConversation } from '../forum-conversation-card/conversation-model';
@@ -10,7 +9,7 @@ import { ForumMessage } from '../forum-message-card/message-model';
 import {
   ConversationServiceStub,
   MessageServiceStub,
-  StringsServiceStub,
+  getTranslocoTestingModule,
 } from '@testutils/stubs';
 
 const API_CONVERSATIONS: ForumConversation[] = [
@@ -92,9 +91,8 @@ describe('ForumPage', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [ForumPage],
+      imports: [ForumPage, getTranslocoTestingModule()],
       providers: [
-        { provide: StringsService, useClass: StringsServiceStub },
         { provide: ConversationService, useValue: conversationService },
         { provide: MessageService, useValue: messageService },
       ],

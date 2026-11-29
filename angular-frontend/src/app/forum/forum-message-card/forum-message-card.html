@@ -25,7 +25,7 @@
             class="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none bg-brand-primary-100 text-brand-primary-600"
             data-testid="moderator-badge"
           >
-            {{ 'forum.message.role.moderator' | getStrings }}
+            {{ 'forum.message.role.moderator' | transloco }}
           </span>
         }
       </div>
@@ -33,9 +33,9 @@
       <!-- Subtítulo: rol (si aplica) + tiempo relativo -->
       <span class="text-xs text-txt-secondary" data-testid="role-subtitle">
         @if (isModerator()) {
-          {{ 'forum.message.role.moderator' | getStrings }} &middot;
+          {{ 'forum.message.role.moderator' | transloco }} &middot;
         } @else if (isVerified()) {
-          <span class="text-accent-warning-500">{{ 'forum.message.role.verified' | getStrings }}</span>
+          <span class="text-accent-warning-500">{{ 'forum.message.role.verified' | transloco }}</span>
           &middot;
         }
         {{ timeAgo() }}
@@ -53,12 +53,12 @@
   <div class="flex items-center justify-between gap-2">
     <div class="flex items-center gap-2">
       <app-button
-        [label]="'forum.message.confirm' | getStrings"
+        [label]="'forum.message.confirm' | transloco"
         [disabled]="true"
         data-testid="confirm-btn"
       />
       <app-button
-        [label]="'forum.message.report' | getStrings"
+        [label]="'forum.message.report' | transloco"
         [disabled]="true"
         data-testid="report-btn"
       />
@@ -68,7 +68,7 @@
       class="flex items-center gap-1 text-sm font-semibold text-accent-warning-500"
       data-testid="agree-count"
     >
-      {{ message().agreeCount }} {{ 'forum.message.agree' | getStrings }}
+      {{ message().agreeCount }} {{ 'forum.message.agree' | transloco }}
     </span>
   </div>
 

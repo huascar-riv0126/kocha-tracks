@@ -1,12 +1,12 @@
 import { Component, computed, input } from '@angular/core';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Button } from '../../shared/button/button';
 import { ForumMessage } from './message-model';
 
 @Component({
   selector: 'app-forum-message-card',
   templateUrl: './forum-message-card.html',
-  imports: [GetStringsPipe, Button],
+  imports: [TranslocoPipe, Button],
 })
 export class ForumMessageCard {
   message = input.required<ForumMessage>();

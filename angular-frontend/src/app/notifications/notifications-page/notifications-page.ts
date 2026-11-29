@@ -1,7 +1,7 @@
 import { NgClass } from '@angular/common';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { apiErrorKey, asApiError, ApiError } from '../../core/api/api-error.model';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { NotificationService } from '../notification-service';
 import { NotificationList } from '../notification-list/notification-list';
 import { AppNotification } from '../notification.model';
@@ -35,7 +35,7 @@ const DEFAULT_USER_ID = 1;
 @Component({
   selector: 'app-notifications-page',
   standalone: true,
-  imports: [NgClass, NotificationList, GetStringsPipe],
+  imports: [NgClass, NotificationList, TranslocoPipe],
   templateUrl: './notifications-page.html',
 })
 export class NotificationsPage {

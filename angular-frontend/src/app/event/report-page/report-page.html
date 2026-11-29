@@ -3,10 +3,10 @@
     <!-- Encabezado -->
     <header class="text-center">
       <h1 class="text-3xl font-bold text-txt-primary sm:text-4xl" data-testid="report-title">
-        {{ 'report.title' | getStrings }}
+        {{ 'report.title' | transloco }}
       </h1>
       <p class="mx-auto mt-3 max-w-2xl text-base text-txt-secondary" data-testid="report-subtitle">
-        {{ 'report.subtitle' | getStrings }}
+        {{ 'report.subtitle' | transloco }}
       </p>
     </header>
 
@@ -22,7 +22,7 @@
           aria-live="polite"
           class="rounded-md border border-status-success-500 bg-status-success-100 px-4 py-3 text-sm font-medium text-status-success-600"
           data-testid="report-success">
-          {{ 'report.success' | getStrings }}
+          {{ 'report.success' | transloco }}
         </p>
       }
       @if (submitErrorKey(); as error) {
@@ -31,14 +31,14 @@
           aria-live="assertive"
           class="rounded-md border border-status-danger-500 bg-status-danger-100 px-4 py-3 text-sm font-medium text-status-danger-600"
           data-testid="report-error">
-          {{ error | getStrings }}
+          {{ error | transloco }}
         </p>
       }
 
       <!-- Título del evento -->
       <div>
         <label for="report-title-input" class="mb-2 block text-sm font-semibold text-txt-primary">
-          {{ 'report.field.title.label' | getStrings }}
+          {{ 'report.field.title.label' | transloco }}
           <span class="text-status-danger-500" aria-hidden="true" data-testid="required-mark">*</span>
         </label>
         <input
@@ -46,7 +46,7 @@
           name="title"
           type="text"
           aria-required="true"
-          [placeholder]="'report.field.title.placeholder' | getStrings"
+          [placeholder]="'report.field.title.placeholder' | transloco"
           [value]="title()"
           (input)="onTextInput('title', $event)"
           (blur)="touch('title')"
@@ -61,7 +61,7 @@
             role="alert"
             class="mt-1.5 text-xs text-status-danger-500"
             data-testid="report-title-error">
-            {{ error | getStrings }}
+            {{ error | transloco }}
           </p>
         }
       </div>
@@ -69,7 +69,7 @@
       <!-- Tipo de evento -->
       <div>
         <label for="report-category" class="mb-2 block text-sm font-semibold text-txt-primary">
-          {{ 'report.field.category.label' | getStrings }}
+          {{ 'report.field.category.label' | transloco }}
           <span class="text-status-danger-500" aria-hidden="true" data-testid="required-mark">*</span>
         </label>
         <select
@@ -84,11 +84,11 @@
           class="h-11 w-full cursor-pointer rounded-md border bg-neutral-50 px-3 text-sm text-txt-primary outline-none transition focus:border-interactive-cta focus:ring-1 focus:ring-interactive-cta"
           data-testid="report-category">
           <option value="" [selected]="category() === ''">
-            {{ 'report.field.category.placeholder' | getStrings }}
+            {{ 'report.field.category.placeholder' | transloco }}
           </option>
           @for (option of categories; track option.value) {
             <option [value]="option.value" [selected]="category() === option.value">
-              {{ option.labelKey | getStrings }}
+              {{ option.labelKey | transloco }}
             </option>
           }
         </select>
@@ -98,7 +98,7 @@
             role="alert"
             class="mt-1.5 text-xs text-status-danger-500"
             data-testid="report-category-error">
-            {{ error | getStrings }}
+            {{ error | transloco }}
           </p>
         }
       </div>
@@ -106,7 +106,7 @@
       <!-- Descripción del incidente -->
       <div>
         <label for="report-description" class="mb-2 block text-sm font-semibold text-txt-primary">
-          {{ 'report.field.description.label' | getStrings }}
+          {{ 'report.field.description.label' | transloco }}
           <span class="text-status-danger-500" aria-hidden="true" data-testid="required-mark">*</span>
         </label>
         <textarea
@@ -114,7 +114,7 @@
           name="description"
           rows="4"
           aria-required="true"
-          [placeholder]="'report.field.description.placeholder' | getStrings"
+          [placeholder]="'report.field.description.placeholder' | transloco"
           [value]="description()"
           (input)="onTextInput('description', $event)"
           (blur)="touch('description')"
@@ -129,7 +129,7 @@
             role="alert"
             class="mt-1.5 text-xs text-status-danger-500"
             data-testid="report-description-error">
-            {{ error | getStrings }}
+            {{ error | transloco }}
           </p>
         }
       </div>
@@ -137,7 +137,7 @@
       <!-- Ubicación y referencia + mapa -->
       <div>
         <label for="report-reference" class="mb-2 block text-sm font-semibold text-txt-primary">
-          {{ 'report.field.reference.label' | getStrings }}
+          {{ 'report.field.reference.label' | transloco }}
           <span class="text-status-danger-500" aria-hidden="true" data-testid="required-mark">*</span>
         </label>
         <input
@@ -145,7 +145,7 @@
           name="reference"
           type="text"
           aria-required="true"
-          [placeholder]="'report.field.reference.placeholder' | getStrings"
+          [placeholder]="'report.field.reference.placeholder' | transloco"
           [value]="reference()"
           (input)="onTextInput('reference', $event)"
           (blur)="touch('reference')"
@@ -160,13 +160,13 @@
             role="alert"
             class="mt-1.5 text-xs text-status-danger-500"
             data-testid="report-reference-error">
-            {{ error | getStrings }}
+            {{ error | transloco }}
           </p>
         }
 
         <!-- Punto en el mapa -->
         <p class="mb-2 mt-4 text-sm font-semibold text-txt-primary">
-          {{ 'report.field.map.label' | getStrings }}
+          {{ 'report.field.map.label' | transloco }}
           <span class="text-status-danger-500" aria-hidden="true" data-testid="required-mark">*</span>
         </p>
         <div
@@ -201,17 +201,17 @@
               <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"></path>
               <path d="M9 4v14M15 6v14"></path>
             </svg>
-            {{ 'report.field.map.select' | getStrings }}
+            {{ 'report.field.map.select' | transloco }}
           </button>
         </div>
         <p class="mt-2 text-xs text-txt-secondary" data-testid="report-map-hint">
           @if (formattedLocation(); as coordinates) {
-            {{ 'report.field.map.selected' | getStrings }}
+            {{ 'report.field.map.selected' | transloco }}
             <span class="font-semibold text-txt-primary" data-testid="report-map-coordinates">{{ coordinates }}</span>
           } @else if (selectingOnMap()) {
-            {{ 'report.field.map.selecting' | getStrings }}
+            {{ 'report.field.map.selecting' | transloco }}
           } @else {
-            {{ 'report.field.map.hint' | getStrings }}
+            {{ 'report.field.map.hint' | transloco }}
           }
         </p>
         @if (errors().location; as error) {
@@ -220,7 +220,7 @@
             role="alert"
             class="mt-1.5 text-xs text-status-danger-500"
             data-testid="report-location-error">
-            {{ error | getStrings }}
+            {{ error | transloco }}
           </p>
         }
       </div>
@@ -228,7 +228,7 @@
       <!-- Severidad del bloqueo -->
       <fieldset>
         <legend class="mb-2 block text-sm font-semibold text-txt-primary">
-          {{ 'report.field.severity.label' | getStrings }}
+          {{ 'report.field.severity.label' | transloco }}
           <span class="text-status-danger-500" aria-hidden="true" data-testid="required-mark">*</span>
         </legend>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="report-severity">
@@ -245,7 +245,7 @@
               class="flex h-11 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary"
               [attr.data-testid]="'report-severity-' + option.value">
               <span class="size-2.5 shrink-0 rounded-full" [class]="option.dotClass" aria-hidden="true"></span>
-              {{ option.labelKey | getStrings }}
+              {{ option.labelKey | transloco }}
             </button>
           }
         </div>
@@ -254,13 +254,13 @@
       <!-- Fuente de información (opcional) -->
       <div>
         <label for="report-source" class="mb-2 block text-sm font-semibold text-txt-primary">
-          {{ 'report.field.source.label' | getStrings }}
+          {{ 'report.field.source.label' | transloco }}
         </label>
         <input
           id="report-source"
           name="source"
           type="text"
-          [placeholder]="'report.field.source.placeholder' | getStrings"
+          [placeholder]="'report.field.source.placeholder' | transloco"
           [value]="source()"
           (input)="onTextInput('source', $event)"
           class="h-11 w-full rounded-md border border-border-default bg-neutral-50 px-3 text-sm text-txt-primary outline-none transition placeholder:text-neutral-400 focus:border-interactive-cta focus:ring-1 focus:ring-interactive-cta"
@@ -270,13 +270,13 @@
       <!-- Información adicional o notas (opcional) -->
       <div>
         <label for="report-notes" class="mb-2 block text-sm font-semibold text-txt-primary">
-          {{ 'report.field.notes.label' | getStrings }}
+          {{ 'report.field.notes.label' | transloco }}
         </label>
         <textarea
           id="report-notes"
           name="notes"
           rows="3"
-          [placeholder]="'report.field.notes.placeholder' | getStrings"
+          [placeholder]="'report.field.notes.placeholder' | transloco"
           [value]="notes()"
           (input)="onTextInput('notes', $event)"
           class="w-full resize-y rounded-md border border-border-default bg-neutral-50 px-3 py-3 text-sm text-txt-primary outline-none transition placeholder:text-neutral-400 focus:border-interactive-cta focus:ring-1 focus:ring-interactive-cta"
@@ -290,14 +290,14 @@
           (click)="onCancel()"
           class="h-11 cursor-pointer rounded-md border border-border-default bg-surface px-6 text-sm font-semibold text-txt-primary transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary"
           data-testid="report-cancel">
-          {{ 'report.actions.cancel' | getStrings }}
+          {{ 'report.actions.cancel' | transloco }}
         </button>
         <button
           type="submit"
           [disabled]="submitting()"
           class="h-11 cursor-pointer rounded-md bg-interactive-cta px-6 text-sm font-semibold text-on-dark transition-colors hover:bg-interactive-cta-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary disabled:cursor-wait disabled:opacity-70"
           data-testid="report-submit">
-          {{ submitting() ? ('common.loading' | getStrings) : ('report.actions.submit' | getStrings) }}
+          {{ submitting() ? ('common.loading' | transloco) : ('report.actions.submit' | transloco) }}
         </button>
       </div>
     </form>
@@ -314,7 +314,7 @@
         <circle cx="12" cy="12" r="10"></circle>
         <path d="M12 16v-4M12 8h.01"></path>
       </svg>
-      {{ 'report.notice' | getStrings }}
+      {{ 'report.notice' | transloco }}
     </p>
   </div>
 </section>

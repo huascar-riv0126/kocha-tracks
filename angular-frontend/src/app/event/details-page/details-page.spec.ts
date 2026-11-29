@@ -1,14 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EventDetailsPage } from './details-page';
 import { EventMock } from '../event-mock.model';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
 import { DetailsCard } from './details-card/details-card';
 import { By } from '@angular/platform-browser';
 import { SeverityCard } from './severity-card/severity-card';
 import { ActionsCard } from './actions-card/actions-card';
 import { provideRouter } from '@angular/router';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const testEvent: EventMock = {
   id: 1,
@@ -29,8 +28,8 @@ describe('EventDetailsPage', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EventDetailsPage],
-      providers: [provideRouter([]), { provide: StringsService, useClass: StringsServiceStub }],
+      imports: [EventDetailsPage, getTranslocoTestingModule()],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EventDetailsPage);

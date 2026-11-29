@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ForumConversation, ForumSeverity, ForumStatus } from './conversation-model';
 
 const SEVERITY_BADGE: Record<ForumSeverity, { classes: string; labelKey: string }> = {
@@ -20,7 +20,7 @@ const BADGE_BASE =
 @Component({
   selector: 'app-forum-conversation-card',
   templateUrl: './forum-conversation-card.html',
-  imports: [GetStringsPipe],
+  imports: [TranslocoPipe],
 })
 export class ForumConversationCard {
   conversation = input.required<ForumConversation>();

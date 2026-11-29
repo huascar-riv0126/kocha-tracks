@@ -5,14 +5,13 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { StringsServiceStub } from '@testutils/stubs';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
 import { MapView } from '../../map/map-view/map-view';
 import { LatLng } from '../../map/zones/zone.model';
 import { EVENT_CATEGORIES } from '../event-category';
 import { EventReport } from './event-report.model';
 import { EventReportService } from './event-report-service';
 import { ReportPage } from './report-page';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 // Sustituye al mapa real para no depender de Leaflet en estas pruebas
 @Component({ selector: 'app-map-view', template: '' })
@@ -76,9 +75,8 @@ describe('UH-55 - ReportPage', () => {
     router = { navigateByUrl: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [ReportPage],
+      imports: [ReportPage, getTranslocoTestingModule()],
       providers: [
-        { provide: StringsService, useClass: StringsServiceStub },
         { provide: EventReportService, useValue: reportService },
         { provide: Location, useValue: location },
         { provide: Router, useValue: router },

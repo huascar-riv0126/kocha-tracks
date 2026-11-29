@@ -2,9 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { ForumMessageCard } from './forum-message-card';
 import { ForumMessage } from './message-model';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const BASE: ForumMessage = {
   id: 1,
@@ -26,8 +25,7 @@ describe('ForumMessageCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ForumMessageCard],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      imports: [ForumMessageCard, getTranslocoTestingModule()],
     }).compileComponents();
   });
 

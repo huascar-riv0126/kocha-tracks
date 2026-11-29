@@ -4,11 +4,11 @@
       class="min-w-0 flex-2"
       variant="card"
       [lines]="4"
-      [label]="'common.loading' | getStrings"
+      [label]="'common.loading' | transloco"
     />
     <div class="flex min-w-0 flex-1 flex-col gap-6">
-      <app-loading-skeleton variant="text" [lines]="3" [label]="'common.loading' | getStrings" />
-      <app-loading-skeleton variant="list" [lines]="3" [label]="'common.loading' | getStrings" />
+      <app-loading-skeleton variant="text" [lines]="3" [label]="'common.loading' | transloco" />
+      <app-loading-skeleton variant="list" [lines]="3" [label]="'common.loading' | transloco" />
     </div>
   </main>
 } @else if (errorCode(); as code) {
@@ -16,7 +16,7 @@
     <p
       class="m-0 rounded-xl border border-dashed border-border-default p-6 text-center text-sm text-txt-secondary"
     >
-      {{ ('common.error.' + code) | getStrings }}
+      {{ ('common.error.' + code) | transloco }}
     </p>
   </main>
 } @else {
@@ -28,7 +28,7 @@
         [routerLink]="['/evento', event().id, 'historial']"
         class="inline-flex items-center justify-center rounded-md border border-border-default bg-surface px-4 py-3 text-sm font-semibold text-link hover:bg-section-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary"
       >
-        {{ 'eventHistoryPage.openHistory' | getStrings }}
+        {{ 'eventHistoryPage.openHistory' | transloco }}
       </a>
       <app-actions-card />
     </div>

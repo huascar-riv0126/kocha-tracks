@@ -2,11 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
-import { StringsService } from '../../core/strings/strings-service/strings-service';
 import { NotificationService } from '../notification-service';
 import { AppNotification } from '../notification.model';
-import { NotificationServiceStub, StringsServiceStub } from '../../testing/stubs';
+import { NotificationServiceStub } from '../../testing/stubs';
 import { NotificationsPage } from './notifications-page';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 function daysAgo(days: number): Date {
   const date = new Date();
@@ -82,9 +82,8 @@ describe('NotificationsPage', () => {
     notificationService.getByUserId.mockReturnValue(of(API_NOTIFICATIONS.map((item) => ({ ...item }))));
 
     await TestBed.configureTestingModule({
-      imports: [NotificationsPage],
+      imports: [NotificationsPage, getTranslocoTestingModule()],
       providers: [
-        { provide: StringsService, useClass: StringsServiceStub },
         { provide: NotificationService, useValue: notificationService },
       ],
     }).compileComponents();
