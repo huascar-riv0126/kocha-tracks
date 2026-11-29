@@ -6,7 +6,8 @@ import { SourcesGrid } from './sources-grid/sources-grid';
 import { SourcesDataFlow } from './sources-data-flow/sources-data-flow';
 import { SourcesSuggestions } from './sources-suggestions/sources-suggestions';
 import { StringsService } from '../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
+import { SourcesService } from './sources-service';
+import { SourcesServiceStub, StringsServiceStub } from '@testutils/stubs';
 
 describe('SourcesPage', () => {
   let component: SourcesPage;
@@ -17,6 +18,7 @@ describe('SourcesPage', () => {
       imports: [SourcesPage],
       providers: [
         { provide: StringsService, useClass: StringsServiceStub },
+        { provide: SourcesService, useClass: SourcesServiceStub },
       ]
     }).compileComponents();
 

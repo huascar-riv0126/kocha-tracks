@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { catchError, throwError, type OperatorFunction } from 'rxjs';
 
 export interface ApiFieldError {
   field: string;
@@ -71,4 +72,9 @@ export function mapApiError(error: HttpErrorResponse): ApiError {
   }
 
   return { status: error.status, message, ...(fieldErrors ? { errors: fieldErrors } : {}) };
+}
+
+/** Operador RxJS para que los servicios emitan `ApiError` en lugar de `HttpErrorResponse`. */
+export function catchApiError<T>(): OperatorFunction<T, T> {
+  return catchError((error: unknown) => throwError(() => mapApiError(error as HttpErrorResponse)));
 }
