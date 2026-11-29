@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { MarkerPopupComponent } from './marker-popup';
-import { StringsService } from '../../../../core/strings/strings-service/strings-service';
-import { STRINGS_LOADER } from '../../../../core/strings/strings-token';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const event = {
   id: 7,
@@ -19,11 +18,7 @@ describe('MarkerPopupComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [MarkerPopupComponent],
-      providers: [
-        StringsService,
-        { provide: STRINGS_LOADER, useValue: { load: () => Promise.resolve({}) } },
-      ],
+      imports: [MarkerPopupComponent, getTranslocoTestingModule()],
     });
 
     fixture = TestBed.createComponent(MarkerPopupComponent);

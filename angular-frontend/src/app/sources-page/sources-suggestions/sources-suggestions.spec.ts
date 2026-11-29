@@ -2,8 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SourcesSuggestions } from './sources-suggestions';
 import { SuggestionForm } from './suggestion-form/suggestion-form';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('SourcesSuggestions', () => {
   let component: SourcesSuggestions;
@@ -11,10 +10,7 @@ describe('SourcesSuggestions', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SourcesSuggestions],
-      providers: [
-        { provide: StringsService, useClass: StringsServiceStub },
-      ],
+      imports: [SourcesSuggestions, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SourcesSuggestions);

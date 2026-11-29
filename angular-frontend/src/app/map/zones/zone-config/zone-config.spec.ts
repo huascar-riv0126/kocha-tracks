@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
-import { StringsService } from '../../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
 import { ZoneConfig } from './zone-config';
 import { LatLng, Zone, ZONE_RADIUS_DEFAULT } from '../zone.model';
 import { ZONES_MOCK } from '../zones-mock';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const radioZone: Zone = ZONES_MOCK[0];
 const center: LatLng = [-17.3895, -66.1568];
@@ -23,8 +22,7 @@ describe('ZoneConfig', () => {
     inputs: { zone?: Zone | null; center?: LatLng | null; points?: LatLng[] } = {},
   ) {
     await TestBed.configureTestingModule({
-      imports: [ZoneConfig],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      imports: [ZoneConfig, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ZoneConfig);

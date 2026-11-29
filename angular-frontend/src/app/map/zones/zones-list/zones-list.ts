@@ -1,13 +1,13 @@
 import { Component, input, output } from '@angular/core';
 import { LoadingSkeleton } from '../../../shared/loading-skeleton/loading-skeleton';
 import { ZoneCard } from '../zone-card/zone-card';
-import { GetStringsPipe } from '../../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Zone } from '../zone.model';
 
 @Component({
   selector: 'app-zones-list',
   standalone: true,
-  imports: [LoadingSkeleton, ZoneCard, GetStringsPipe],
+  imports: [LoadingSkeleton, ZoneCard, TranslocoPipe],
   templateUrl: './zones-list.html',
 })
 export class ZonesList {

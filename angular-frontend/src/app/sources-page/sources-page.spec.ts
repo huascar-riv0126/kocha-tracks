@@ -5,9 +5,8 @@ import { SourcesHero } from './sources-hero/sources-hero';
 import { SourcesGrid } from './sources-grid/sources-grid';
 import { SourcesDataFlow } from './sources-data-flow/sources-data-flow';
 import { SourcesSuggestions } from './sources-suggestions/sources-suggestions';
-import { StringsService } from '../core/strings/strings-service/strings-service';
 import { SourcesService } from './sources-service';
-import { SourcesServiceStub, StringsServiceStub } from '@testutils/stubs';
+import { SourcesServiceStub, getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('SourcesPage', () => {
   let component: SourcesPage;
@@ -15,9 +14,8 @@ describe('SourcesPage', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SourcesPage],
+      imports: [SourcesPage, getTranslocoTestingModule()],
       providers: [
-        { provide: StringsService, useClass: StringsServiceStub },
         { provide: SourcesService, useClass: SourcesServiceStub },
       ]
     }).compileComponents();

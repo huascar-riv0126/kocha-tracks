@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Navbar } from './navbar';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
 import { getTranslocoTestingModule } from '@testutils/stubs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { currentUser, UserService } from '../../user/user-service';
@@ -19,7 +18,6 @@ describe('Navbar', () => {
       imports: [Navbar, getTranslocoTestingModule()],
       providers: [
         provideRouter([]),
-        { provide: StringsService, useValue: { get: (key: string) => key } },
         { provide: UserService, useValue: userServiceMock },
       ],
     }).compileComponents();

@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ZoneUndoButtonComponent } from './zone-undo-button';
-import { StringsService } from '../../../../core/strings/strings-service/strings-service';
-import { STRINGS_LOADER } from '../../../../core/strings/strings-token';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('ZoneUndoButtonComponent', () => {
   let component: ZoneUndoButtonComponent;
@@ -10,11 +9,7 @@ describe('ZoneUndoButtonComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [ZoneUndoButtonComponent],
-      providers: [
-        StringsService,
-        { provide: STRINGS_LOADER, useValue: { load: () => Promise.resolve({}) } },
-      ],
+      imports: [ZoneUndoButtonComponent, getTranslocoTestingModule()],
     });
 
     fixture = TestBed.createComponent(ZoneUndoButtonComponent);

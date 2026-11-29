@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { SuggestionForm } from './suggestion-form/suggestion-form';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
-  imports: [SuggestionForm, GetStringsPipe],
+  imports: [SuggestionForm, TranslocoPipe],
   selector: 'app-sources-suggestions',
   templateUrl: './sources-suggestions.html',
 })

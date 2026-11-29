@@ -3,12 +3,12 @@ import { CommonModule } from '@angular/common';
 import { EventMock } from '../../../../event/event-mock.model';
 import { LoadingSkeleton } from '../../../../shared/loading-skeleton/loading-skeleton';
 import { ReportCardComponent } from '../report-card/report-card';
-import { GetStringsPipe } from '../../../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-sidebar-reports',
   standalone: true,
-  imports: [CommonModule, LoadingSkeleton, ReportCardComponent, GetStringsPipe],
+  imports: [CommonModule, LoadingSkeleton, ReportCardComponent, TranslocoPipe],
   templateUrl: './sidebar-reports.html',
   styleUrl: './sidebar-reports.css',
 })

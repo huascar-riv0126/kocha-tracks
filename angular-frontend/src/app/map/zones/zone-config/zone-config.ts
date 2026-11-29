@@ -1,5 +1,5 @@
 import { Component, computed, effect, input, output, signal } from '@angular/core';
-import { GetStringsPipe } from '../../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LatLng,
   Zone,
@@ -15,7 +15,7 @@ import {
 @Component({
   selector: 'app-zone-config',
   standalone: true,
-  imports: [GetStringsPipe],
+  imports: [TranslocoPipe],
   templateUrl: './zone-config.html',
 })
 export class ZoneConfig {

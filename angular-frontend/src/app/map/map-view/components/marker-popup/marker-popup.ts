@@ -1,11 +1,11 @@
 import { Component, computed, input, output } from '@angular/core';
-import { GetStringsPipe } from '../../../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { EventMock } from '../../../../event/event-mock.model';
 
 @Component({
   selector: 'app-marker-popup',
   standalone: true,
-  imports: [GetStringsPipe],
+  imports: [TranslocoPipe],
   templateUrl: './marker-popup.html',
 })
 export class MarkerPopupComponent {

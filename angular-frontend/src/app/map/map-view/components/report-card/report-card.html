@@ -13,27 +13,27 @@
       <span 
         class="w-2 h-2 rounded-full shrink-0" 
         [ngClass]="event.state === 'activo' ? 'bg-[var(--color-interactive-cta)]' : 'bg-[var(--color-status-success-500)]'"
-        [attr.aria-label]="('sidebar.status' | getStrings) + ': ' + event.state"
+        [attr.aria-label]="('sidebar.status' | transloco) + ': ' + event.state"
       ></span>
       <h4 class="m-0 text-[13px] font-bold text-[var(--color-txt-primary)] truncate" [title]="event.title">
         {{ event.title }}
       </h4>
     </div>
     <span class="text-[11px] text-[var(--color-neutral-400)] whitespace-nowrap">
-      {{ 'sidebar.ago' | getStrings }} {{ event.elapsedTime }}
+      {{ 'sidebar.ago' | transloco }} {{ event.elapsedTime }}
     </span>
   </div>
 
   <p class="m-0 text-[11px] text-[var(--color-txt-secondary)] pl-4">
-    {{ event.title.includes(' - ') ? (event.title.split(' - ')[1]) : ('sidebar.urban.zone' | getStrings) }}
+    {{ event.title.includes(' - ') ? (event.title.split(' - ')[1]) : ('sidebar.urban.zone' | transloco) }}
   </p>
 
   <div class="flex justify-between items-center mt-1 pl-4">
     <span class="text-[11px] text-[var(--color-neutral-400)]">
-      14 {{ 'sidebar.reports.count' | getStrings }}
+      14 {{ 'sidebar.reports.count' | transloco }}
     </span>
     <span *ngIf="isSelected" class="text-[11px] font-semibold text-[var(--color-interactive-cta)]">
-      {{ 'sidebar.selected' | getStrings }}
+      {{ 'sidebar.selected' | transloco }}
     </span>
   </div>
 </article>

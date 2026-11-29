@@ -1,11 +1,11 @@
 <section
   class="flex flex-col gap-3 p-4 bg-[var(--color-surface)]"
-  aria-label="{{ 'zones.sidebar.ariaLabel' | getStrings }}"
+  aria-label="{{ 'zones.sidebar.ariaLabel' | transloco }}"
   data-testid="zones-list"
 >
   <header class="flex items-center justify-between gap-2">
     <h3 class="m-0 text-sm font-bold text-[var(--color-txt-primary)]">
-      {{ 'zones.my.title' | getStrings }}
+      {{ 'zones.my.title' | transloco }}
     </h3>
     <button
       type="button"
@@ -13,7 +13,7 @@
       class="border-0 rounded-md bg-[var(--color-interactive-cta)] px-2.5 py-1 text-[11px] font-semibold text-white cursor-pointer hover:bg-[var(--color-interactive-cta-hover)] transition-colors"
       data-testid="zones-list-new"
     >
-      + {{ 'zones.new' | getStrings }}
+      + {{ 'zones.new' | transloco }}
     </button>
   </header>
 
@@ -24,7 +24,7 @@
           <app-loading-skeleton
             variant="list"
             [lines]="2"
-            [label]="'common.loading' | getStrings"
+            [label]="'common.loading' | transloco"
           />
         }
       </div>
@@ -43,7 +43,7 @@
           class="m-0 py-6 text-center text-xs text-[var(--color-txt-secondary)]"
           data-testid="zones-list-empty"
         >
-          {{ (filtered() ? 'zones.filtered.empty' : 'zones.empty') | getStrings }}
+          {{ (filtered() ? 'zones.filtered.empty' : 'zones.empty') | transloco }}
         </p>
       }
     }
