@@ -5,10 +5,10 @@ import { SeverityCard } from './severity-card/severity-card';
 import { EventMock } from '../event-mock.model';
 import { DetailsCard } from './details-card/details-card';
 import { RouterLink } from '@angular/router';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
-  imports: [ActionsCard, LoadingSkeleton, SeverityCard, DetailsCard, RouterLink, GetStringsPipe],
+  imports: [ActionsCard, LoadingSkeleton, SeverityCard, DetailsCard, RouterLink, TranslocoPipe],
   selector: 'app-event-details-page',
   templateUrl: './details-page.html',
 })

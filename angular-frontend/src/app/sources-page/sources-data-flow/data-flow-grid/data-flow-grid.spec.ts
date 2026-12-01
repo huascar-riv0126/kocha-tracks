@@ -2,8 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DataFlowGrid } from './data-flow-grid';
 import { DataFlowCard } from './data-flow-card/data-flow-card';
-import { StringsService } from '../../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('DataFlowGrid', () => {
   let component: DataFlowGrid;
@@ -11,10 +10,7 @@ describe('DataFlowGrid', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DataFlowGrid],
-      providers: [
-        { provide: StringsService, useClass: StringsServiceStub },
-      ]
+      imports: [DataFlowGrid, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DataFlowGrid);

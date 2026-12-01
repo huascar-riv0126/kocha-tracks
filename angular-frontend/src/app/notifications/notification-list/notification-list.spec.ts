@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { StringsService } from '../../core/strings/strings-service/strings-service';
 import { setRequiredInputs } from '../../testing/set-required-inputs';
-import { StringsServiceStub } from '../../testing/stubs';
 import { AppNotification } from '../notification.model';
 import { NotificationList } from './notification-list';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 function daysAgo(days: number): Date {
   const date = new Date();
@@ -53,8 +52,7 @@ describe('NotificationList', () => {
 
   async function setup(notifications: AppNotification[] = seedNotifications) {
     await TestBed.configureTestingModule({
-      imports: [NotificationList],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      imports: [NotificationList, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(NotificationList);

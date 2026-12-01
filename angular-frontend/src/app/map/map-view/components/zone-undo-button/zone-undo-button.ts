@@ -1,10 +1,10 @@
 import { Component, output } from '@angular/core';
-import { GetStringsPipe } from '../../../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-zone-undo-button',
   standalone: true,
-  imports: [GetStringsPipe],
+  imports: [TranslocoPipe],
   templateUrl: './zone-undo-button.html',
 })
 export class ZoneUndoButtonComponent {

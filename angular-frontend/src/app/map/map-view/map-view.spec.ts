@@ -5,9 +5,8 @@ import { of } from 'rxjs';
 import { COCHABAMBA_CENTER, COCHABAMBA_ZOOM, MapView, OSM_TILE_URL } from './map-view';
 import { EventService } from '../../event/event-service';
 import { EventMock } from '../../event/event-mock.model';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { STRINGS_LOADER } from '../../core/strings/strings-token';
 import * as L from 'leaflet';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const {
   mapMock,
@@ -102,7 +101,7 @@ describe('MapView', () => {
     resetLeafletMock();
 
     await TestBed.configureTestingModule({
-      imports: [MapView],
+      imports: [MapView, getTranslocoTestingModule()],
       providers: [
         { provide: Router, useValue: { navigate: vi.fn() } },
         {
@@ -110,11 +109,6 @@ describe('MapView', () => {
           useValue: {
             getAllEvents: () => of(eventServiceMock.getEvents() as EventMock[]),
           },
-        },
-        StringsService,
-        {
-          provide: STRINGS_LOADER,
-          useValue: { load: () => Promise.resolve({}) },
         },
       ],
     }).compileComponents();
@@ -332,7 +326,7 @@ describe('MapView - selección de ubicación (UH-55)', () => {
     resetLeafletMock();
 
     await TestBed.configureTestingModule({
-      imports: [MapView],
+      imports: [MapView, getTranslocoTestingModule()],
       providers: [
         { provide: Router, useValue: { navigate: vi.fn() } },
         {
@@ -340,11 +334,6 @@ describe('MapView - selección de ubicación (UH-55)', () => {
           useValue: {
             getAllEvents: () => of(eventServiceMock.getEvents() as EventMock[]),
           },
-        },
-        StringsService,
-        {
-          provide: STRINGS_LOADER,
-          useValue: { load: () => Promise.resolve({}) },
         },
       ],
     }).compileComponents();

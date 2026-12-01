@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 export interface FilterOption {
   /** Texto original recibido (es lo que se emite). */
@@ -11,12 +10,12 @@ export interface FilterOption {
 
 @Component({
   selector: 'app-filter',
-  imports: [GetStringsPipe],
+  imports: [TranslocoPipe],
   templateUrl: './filter.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Filter {
-  private readonly stringsService = inject(StringsService);
+  private readonly translocoService = inject(TranslocoService, { optional: true });
 
   /** Lista de palabras a mostrar como filtros. "Todos" se antepone automáticamente. */
   readonly filters = input.required<string[]>();
@@ -36,6 +35,6 @@ export class Filter {
 
   protected select(value: string | null): void {
     this.selected.set(value);
-    this.filterChange.emit(value ?? this.stringsService.get('filter.all'));
+    this.filterChange.emit(value ?? this.translocoService?.translate('filter.all') ?? 'filter.all');
   }
 }

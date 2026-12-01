@@ -4,7 +4,7 @@ import { catchError, finalize, of, Subscription, switchMap, tap } from 'rxjs';
 import { MapView } from '../../map-view/map-view';
 import { ZonesList } from '../zones-list/zones-list';
 import { ZoneConfig } from '../zone-config/zone-config';
-import { GetStringsPipe } from '../../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { apiErrorKey, ApiError, asApiError } from '../../../core/api/api-error.model';
 import { toZoneRequest } from '../../../core/api/mappers/zone.mapper';
 import { currentUser } from '../../../user/user-service';
@@ -24,7 +24,7 @@ const DEFAULT_ZONE_USER_ID = 1;
 @Component({
   selector: 'app-zones-page',
   standalone: true,
-  imports: [MapView, ZonesList, ZoneConfig, GetStringsPipe],
+  imports: [MapView, ZonesList, ZoneConfig, TranslocoPipe],
   templateUrl: './zones-page.html',
   styleUrl: './zones-page.css',
 })

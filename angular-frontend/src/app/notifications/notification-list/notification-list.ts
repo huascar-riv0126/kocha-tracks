@@ -1,6 +1,6 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { LoadingSkeleton } from '../../shared/loading-skeleton/loading-skeleton';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { NotificationCard } from '../notification-card/notification-card';
 import { AppNotification, NotificationType } from '../notification.model';
 
@@ -106,7 +106,7 @@ function matchesFilter(
 @Component({
   selector: 'app-notification-list',
   standalone: true,
-  imports: [LoadingSkeleton, NotificationCard, GetStringsPipe],
+  imports: [LoadingSkeleton, NotificationCard, TranslocoPipe],
   templateUrl: './notification-list.html',
 })
 export class NotificationList {

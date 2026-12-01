@@ -1,13 +1,13 @@
 <section
   class="flex flex-col gap-4 border-t border-[var(--color-border-default)] bg-[var(--color-surface)] p-4"
-  [attr.aria-label]="'zones.config.title' | getStrings"
+  [attr.aria-label]="'zones.config.title' | transloco"
   data-testid="zone-config"
 >
   <h3
     class="m-0 text-[11px] font-extrabold tracking-wider text-[var(--color-txt-primary)]"
     data-testid="zone-config-title"
   >
-    {{ 'zones.config.title' | getStrings }}
+    {{ 'zones.config.title' | transloco }}
   </h3>
 
   <div class="flex flex-col gap-1.5">
@@ -15,7 +15,7 @@
       for="zone-config-name"
       class="text-[11px] font-semibold text-[var(--color-txt-secondary)]"
     >
-      {{ 'zones.config.name.label' | getStrings }}
+      {{ 'zones.config.name.label' | transloco }}
     </label>
     <input
       id="zone-config-name"
@@ -23,7 +23,7 @@
       type="text"
       [value]="name()"
       (input)="onNameChange($any($event.target).value)"
-      [placeholder]="'zones.config.name.placeholder' | getStrings"
+      [placeholder]="'zones.config.name.placeholder' | transloco"
       class="w-full rounded-lg border border-[var(--color-border-default)] bg-[var(--color-neutral-50)] px-3 py-2 text-[13px] text-[var(--color-txt-primary)] outline-none placeholder:text-[var(--color-neutral-400)] focus:border-[var(--color-interactive-cta)]"
       data-testid="zone-config-name"
     />
@@ -34,7 +34,7 @@
       for="zone-config-type"
       class="text-[11px] font-semibold text-[var(--color-txt-secondary)]"
     >
-      {{ 'zones.config.type.label' | getStrings }}
+      {{ 'zones.config.type.label' | transloco }}
     </label>
     <select
       id="zone-config-type"
@@ -44,8 +44,8 @@
       class="w-full rounded-lg border border-[var(--color-border-default)] bg-[var(--color-neutral-50)] px-3 py-2 text-[13px] text-[var(--color-txt-primary)] outline-none focus:border-[var(--color-interactive-cta)]"
       data-testid="zone-config-type"
     >
-      <option value="radio">{{ 'zones.config.type.radio' | getStrings }}</option>
-      <option value="polygon">{{ 'zones.config.type.polygon' | getStrings }}</option>
+      <option value="radio">{{ 'zones.config.type.radio' | transloco }}</option>
+      <option value="polygon">{{ 'zones.config.type.polygon' | transloco }}</option>
     </select>
   </div>
 
@@ -56,7 +56,7 @@
           for="zone-config-radius"
           class="text-[11px] font-semibold text-[var(--color-txt-secondary)]"
         >
-          {{ 'zones.config.radius.label' | getStrings }}
+          {{ 'zones.config.radius.label' | transloco }}
         </label>
         <span
           class="text-[11px] font-bold text-[var(--color-interactive-cta)]"
@@ -78,14 +78,14 @@
         data-testid="zone-config-radius"
       />
       <p class="m-0 text-[11px] text-[var(--color-neutral-400)]">
-        {{ 'zones.config.radio.hint' | getStrings }}
+        {{ 'zones.config.radio.hint' | transloco }}
       </p>
     </div>
   } @else {
     <div class="flex flex-col gap-2" data-testid="zone-config-polygon-section">
       <div class="flex items-center justify-between">
         <span class="text-[11px] font-semibold text-[var(--color-txt-secondary)]">
-          {{ 'zones.config.points.label' | getStrings }}
+          {{ 'zones.config.points.label' | transloco }}
         </span>
         <span
           class="text-[11px] font-bold text-[var(--color-txt-primary)]"
@@ -95,7 +95,7 @@
         </span>
       </div>
       <p class="m-0 text-[11px] text-[var(--color-neutral-400)]">
-        {{ 'zones.config.polygon.hint' | getStrings }}
+        {{ 'zones.config.polygon.hint' | transloco }}
       </p>
       <div class="flex gap-2">
         <button
@@ -105,7 +105,7 @@
           class="flex-1 rounded-lg border border-[var(--color-border-default)] bg-transparent px-3 py-1.5 text-[11px] font-semibold text-[var(--color-txt-secondary)] cursor-pointer transition-colors hover:bg-[var(--color-neutral-50)] disabled:cursor-not-allowed disabled:opacity-40"
           data-testid="zone-config-undo"
         >
-          {{ 'zones.config.points.undo' | getStrings }}
+          {{ 'zones.config.points.undo' | transloco }}
         </button>
         <button
           type="button"
@@ -114,7 +114,7 @@
           class="flex-1 rounded-lg border border-[var(--color-border-default)] bg-transparent px-3 py-1.5 text-[11px] font-semibold text-[var(--color-status-danger-500)] cursor-pointer transition-colors hover:bg-[var(--color-status-danger-100)] disabled:cursor-not-allowed disabled:opacity-40"
           data-testid="zone-config-clear"
         >
-          {{ 'zones.config.points.clear' | getStrings }}
+          {{ 'zones.config.points.clear' | transloco }}
         </button>
       </div>
     </div>
@@ -125,7 +125,7 @@
       class="m-0 text-[11px] text-[var(--color-status-danger-500)]"
       data-testid="zone-config-name-error"
     >
-      {{ 'zones.config.name.required' | getStrings }}
+      {{ 'zones.config.name.required' | transloco }}
     </p>
   }
 
@@ -136,7 +136,7 @@
       class="flex-1 rounded-lg border border-[var(--color-border-default)] bg-transparent px-3 py-2 text-[12px] font-semibold text-[var(--color-txt-primary)] cursor-pointer transition-colors hover:bg-[var(--color-neutral-50)]"
       data-testid="zone-config-cancel"
     >
-      {{ 'zones.config.cancel' | getStrings }}
+      {{ 'zones.config.cancel' | transloco }}
     </button>
     <button
       type="button"
@@ -145,7 +145,7 @@
       class="flex-1 rounded-lg border-0 bg-[var(--color-interactive-cta)] px-3 py-2 text-[12px] font-semibold text-white cursor-pointer transition-colors hover:bg-[var(--color-interactive-cta-hover)] disabled:cursor-not-allowed disabled:opacity-40"
       data-testid="zone-config-save"
     >
-      {{ 'zones.config.save' | getStrings }}
+      {{ 'zones.config.save' | transloco }}
     </button>
   </div>
 </section>

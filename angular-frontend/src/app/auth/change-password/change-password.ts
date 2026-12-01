@@ -1,6 +1,6 @@
 
 import { Component, computed, output, signal } from '@angular/core';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { BrandComponent } from '../../shared/brand/brand';
 
 export interface ChangePasswordPayload {
@@ -10,7 +10,7 @@ export interface ChangePasswordPayload {
 
 @Component({
   selector: 'app-change-password',
-  imports: [GetStringsPipe, BrandComponent],
+  imports: [TranslocoPipe, BrandComponent],
   templateUrl: './change-password.html',
 })
 export class ChangePassword {

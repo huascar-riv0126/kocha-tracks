@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of, tap, timeout } from 'rxjs';
 import { LoadingSkeleton } from '../../shared/loading-skeleton/loading-skeleton';
 import { ApiError, apiErrorKey, asApiError } from '../../core/api/api-error.model';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Source } from '../source-model';
 import { SourceCard } from './source-card/source-card';
 import { SourcesService } from '../sources-service';
@@ -13,7 +13,7 @@ const SOURCES_TIMEOUT_MS = 15_000;
 @Component({
   selector: 'app-sources-grid',
   standalone: true,
-  imports: [LoadingSkeleton, SourceCard, GetStringsPipe],
+  imports: [LoadingSkeleton, SourceCard, TranslocoPipe],
   templateUrl: './sources-grid.html',
 })
 export class SourcesGrid {

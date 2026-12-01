@@ -2,11 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { By } from '@angular/platform-browser';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
-import { StringsService } from '../../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
 import { ZonesList } from './zones-list';
 import { ZoneCard } from '../zone-card/zone-card';
 import { ZONES_MOCK } from '../zones-mock';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('ZonesList', () => {
   let component: ZonesList;
@@ -23,8 +22,7 @@ describe('ZonesList', () => {
   async function setup(inputs: SetupInputs = {}) {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [ZonesList],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      imports: [ZonesList, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ZonesList);

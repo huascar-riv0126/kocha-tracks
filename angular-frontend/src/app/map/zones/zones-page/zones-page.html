@@ -1,11 +1,11 @@
 <section
   class="zones-page flex flex-col-reverse lg:flex-row items-stretch w-full lg:h-[calc(100vh-64px)] h-auto overflow-hidden"
-  aria-label="{{ 'zones.page.ariaLabel' | getStrings }}"
+  aria-label="{{ 'zones.page.ariaLabel' | transloco }}"
   data-testid="zones-page"
 >
   <aside
     class="zones-sidebar w-full min-w-full lg:min-w-[340px] lg:w-[340px] max-w-none lg:max-w-[360px] h-auto lg:h-full max-h-[70vh] lg:max-h-none overflow-y-auto z-10 bg-white border-t lg:border-t-0 lg:border-r border-[var(--color-border-default)] flex flex-col"
-    aria-label="{{ 'zones.sidebar.ariaLabel' | getStrings }}"
+    aria-label="{{ 'zones.sidebar.ariaLabel' | transloco }}"
   >
     <div class="zones-list-slot shrink-0">
       @if (errorKey(); as error) {
@@ -13,7 +13,7 @@
           role="alert"
           class="m-4 rounded-md border border-border-default bg-surface px-4 py-3 text-sm text-txt-secondary"
           data-testid="zones-page-error">
-          {{ error | getStrings }}
+          {{ error | transloco }}
         </p>
       }
       <app-zones-list

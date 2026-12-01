@@ -8,8 +8,7 @@ import { ZonesPage } from './zones-page';
 import { ZonesList } from '../zones-list/zones-list';
 import { ZoneConfig } from '../zone-config/zone-config';
 import { ZoneCard } from '../zone-card/zone-card';
-import { StringsService } from '../../../core/strings/strings-service/strings-service';
-import { StringsServiceStub, ZonesServiceStub } from '@testutils/stubs';
+import { ZonesServiceStub, getTranslocoTestingModule } from '@testutils/stubs';
 import { routes } from '../../../app.routes';
 import { ZONES_MOCK } from '../zones-mock';
 import { LatLng, Zone, ZoneType, ZONE_RADIUS_DEFAULT } from '../zone.model';
@@ -112,10 +111,9 @@ describe('ZonesPage', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [ZonesPage],
+      imports: [ZonesPage, getTranslocoTestingModule()],
       providers: [
         { provide: Router, useValue: { navigate: vi.fn() } },
-        { provide: StringsService, useClass: StringsServiceStub },
         { provide: ZonesService, useValue: service },
       ],
     }).compileComponents();

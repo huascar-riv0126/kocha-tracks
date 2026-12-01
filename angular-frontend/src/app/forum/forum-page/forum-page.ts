@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { LoadingSkeleton } from '../../shared/loading-skeleton/loading-skeleton';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ForumConversationCard } from '../forum-conversation-card/forum-conversation-card';
 import { ForumMessageCard } from '../forum-message-card/forum-message-card';
 import { ForumConversation } from '../forum-conversation-card/conversation-model';
@@ -17,7 +17,7 @@ const DEFAULT_USER_ID = 1;
 @Component({
   selector: 'app-forum-page',
   templateUrl: './forum-page.html',
-  imports: [GetStringsPipe, LoadingSkeleton, ForumConversationCard, ForumMessageCard, DatePipe],
+  imports: [TranslocoPipe, LoadingSkeleton, ForumConversationCard, ForumMessageCard, DatePipe],
 })
 export class ForumPage {
   private readonly conversationService = inject(ConversationService);

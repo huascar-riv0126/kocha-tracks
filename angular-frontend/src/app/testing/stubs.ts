@@ -14,10 +14,6 @@ export class SourcesServiceStub {
   getSources = vi.fn(() => of<Source[]>([]));
 }
 
-export class StringsServiceStub {
-  get = vi.fn((key: string) => key);
-}
-
 export class EventServiceStub {
   getEventById = vi.fn((_id: number): Observable<EventMock> => of());
   getAllEvents = vi.fn((): Observable<EventMock[]> => of([]));

@@ -8,7 +8,7 @@
     <!-- Título del foro -->
     <div class="border-b border-border-default px-4 py-3">
       <h1 class="text-base font-bold text-txt-primary" data-testid="page-title">
-        {{ 'forum.page.title' | getStrings }}
+        {{ 'forum.page.title' | transloco }}
       </h1>
     </div>
 
@@ -16,7 +16,7 @@
     <div class="px-3 py-2">
       <input
         type="search"
-        [placeholder]="'forum.search.placeholder' | getStrings"
+        [placeholder]="'forum.search.placeholder' | transloco"
         (input)="onSearchInput($event)"
         class="w-full rounded-lg border border-border-default bg-section-alt px-3 py-1.5 text-sm text-txt-primary placeholder:text-txt-secondary focus:outline-none focus:ring-2 focus:ring-brand-primary-400"
         data-testid="search-input"
@@ -31,7 +31,7 @@
             <app-loading-skeleton
               variant="list"
               [lines]="2"
-              [label]="'common.loading' | getStrings"
+              [label]="'common.loading' | transloco"
             />
           }
         </li>
@@ -48,7 +48,7 @@
         }
         @empty {
           <li class="px-4 py-6 text-center text-sm text-txt-secondary" data-testid="empty-list">
-            {{ conversationEmptyKey() | getStrings }}
+            {{ conversationEmptyKey() | transloco }}
           </li>
         }
       }
@@ -63,7 +63,7 @@
         class="m-4 rounded-lg border border-border-default bg-surface px-4 py-3 text-sm text-txt-secondary"
         data-testid="forum-page-error"
       >
-        {{ error | getStrings }}
+        {{ error | transloco }}
       </p>
     }
 
@@ -79,13 +79,13 @@
             class="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none bg-status-danger-100 text-status-danger-500"
             data-testid="detail-status"
           >
-            {{ 'forum.status.' + conversation.status | getStrings }}
+            {{ 'forum.status.' + conversation.status | transloco }}
           </span>
           <span
             class="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none bg-accent-warning-100 text-accent-warning-600"
             data-testid="detail-severity"
           >
-            {{ 'forum.severity.label' | getStrings }}{{ 'forum.severity.' + conversation.severity | getStrings }}
+            {{ 'forum.severity.label' | transloco }}{{ 'forum.severity.' + conversation.severity | transloco }}
           </span>
         </div>
 
@@ -98,10 +98,10 @@
         <div class="flex items-center gap-4 text-xs text-txt-secondary">
           <span class="flex items-center gap-1" data-testid="detail-comments">
             <img src="icons/chat_bubble.svg" alt="" class="size-3.5" aria-hidden="true" />
-            {{ conversation.commentCount }} {{ 'forum.comments.count' | getStrings }}
+            {{ conversation.commentCount }} {{ 'forum.comments.count' | transloco }}
           </span>
           <span data-testid="detail-created">
-            {{ 'forum.detail.created' | getStrings }} {{ conversation.createdAt | date:'dd/MM/yyyy HH:mm' }}
+            {{ 'forum.detail.created' | transloco }} {{ conversation.createdAt | date:'dd/MM/yyyy HH:mm' }}
           </span>
         </div>
       </header>
@@ -112,7 +112,7 @@
         data-testid="messages-section"
       >
         <h3 class="mb-3 text-sm font-semibold text-txt-secondary uppercase tracking-wide" data-testid="messages-title">
-          {{ 'forum.comments.section' | getStrings }}
+          {{ 'forum.comments.section' | transloco }}
         </h3>
 
         <ul class="flex flex-col gap-3">
@@ -122,7 +122,7 @@
                 <app-loading-skeleton
                   variant="list"
                   [lines]="3"
-                  [label]="'common.loading' | getStrings"
+                  [label]="'common.loading' | transloco"
                 />
               }
             </li>
@@ -136,7 +136,7 @@
                 class="py-6 text-center text-sm text-txt-secondary"
                 data-testid="messages-empty"
               >
-                {{ 'forum.messages.empty' | getStrings }}
+                {{ 'forum.messages.empty' | transloco }}
               </li>
             }
           }
@@ -151,7 +151,7 @@
         <div class="flex flex-col gap-2">
           <textarea
             rows="2"
-            [placeholder]="'forum.comment.placeholder' | getStrings"
+            [placeholder]="'forum.comment.placeholder' | transloco"
             (input)="onCommentInput($event)"
             class="w-full resize-none rounded-lg border border-border-default bg-section-alt px-3 py-2 text-sm text-txt-primary placeholder:text-txt-secondary focus:outline-none focus:ring-2 focus:ring-brand-primary-400"
             data-testid="comment-textarea"
@@ -164,14 +164,14 @@
               class="rounded-lg bg-brand-primary-500 px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
               data-testid="comment-submit"
             >
-              {{ 'forum.comment.submit' | getStrings }}
+              {{ 'forum.comment.submit' | transloco }}
             </button>
           </div>
         </div>
       </footer>
     } @else {
       <p class="p-6 text-sm text-txt-secondary" data-testid="detail-empty">
-        {{ 'forum.conversations.empty' | getStrings }}
+        {{ 'forum.conversations.empty' | transloco }}
       </p>
     }
   </main>

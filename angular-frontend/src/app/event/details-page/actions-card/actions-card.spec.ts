@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActionsCard } from './actions-card';
-import { StringsService } from '../../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
 import { Button } from '../../../shared/button/button';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('ActionsCard', () => {
   let component: ActionsCard;
@@ -11,10 +10,7 @@ describe('ActionsCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ActionsCard],
-      providers: [
-        { provide: StringsService, useClass: StringsServiceStub },
-      ]
+      imports: [ActionsCard, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ActionsCard);

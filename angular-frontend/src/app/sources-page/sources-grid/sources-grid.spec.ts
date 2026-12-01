@@ -7,9 +7,8 @@ import { SourceCard } from './source-card/source-card';
 import { LoadingSkeleton } from '../../shared/loading-skeleton/loading-skeleton';
 import { SourcesService } from '../sources-service';
 import { NETWORK_ERROR_MESSAGE } from '../../core/api/api-error.model';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
 import { Source } from '../source-model';
-import { SourcesServiceStub, StringsServiceStub } from '@testutils/stubs';
+import { SourcesServiceStub, getTranslocoTestingModule } from '@testutils/stubs';
 
 const mockSources: Source[] = [
   { id: 1, name: 'Source One', url: 'https://one.example.com', description: 'First source' },
@@ -25,10 +24,9 @@ describe('SourcesGrid', () => {
   ): Promise<ComponentFixture<SourcesGrid>> {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [SourcesGrid],
+      imports: [SourcesGrid, getTranslocoTestingModule()],
       providers: [
         { provide: SourcesService, useClass: SourcesServiceStub },
-        { provide: StringsService, useClass: StringsServiceStub },
       ],
     }).compileComponents();
 

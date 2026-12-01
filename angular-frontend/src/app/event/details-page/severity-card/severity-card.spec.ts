@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SeverityCard, Severity } from './severity-card';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
-import { StringsServiceStub } from '@testutils/stubs'
-import { StringsService } from '../../../core/strings/strings-service/strings-service';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('SeverityCard', () => {
   let component: SeverityCard;
@@ -17,10 +16,7 @@ describe('SeverityCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SeverityCard],
-      providers: [
-        { provide: StringsService, useClass: StringsServiceStub }
-      ],
+      imports: [SeverityCard, getTranslocoTestingModule()],
     }).compileComponents();
   });
 

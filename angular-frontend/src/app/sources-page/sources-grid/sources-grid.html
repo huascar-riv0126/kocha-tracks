@@ -1,22 +1,22 @@
 <section class="flex flex-col gap-12 p-20">
   <div class="flex flex-col gap-3">
     <p class="text-sm font-semibold text-interactive-cta">
-      {{ "sources.grid.short.desc" | getStrings }}
+      {{ "sources.grid.short.desc" | transloco }}
     </p>
 
     <h2 class="text-4xl font-bold text-txt-primary">
-      {{ "sources.grid.title" | getStrings }}
+      {{ "sources.grid.title" | transloco }}
     </h2>
 
     <p class="text-base text-txt-secondary">
-      {{ "sources.grid.desc" | getStrings }}
+      {{ "sources.grid.desc" | transloco }}
     </p>
   </div>
 
   @if (loading()) {
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="sources-grid-skeleton">
       @for (placeholder of [1, 2, 3]; track $index) {
-        <app-loading-skeleton variant="card" [lines]="3" [label]="'common.loading' | getStrings" />
+        <app-loading-skeleton variant="card" [lines]="3" [label]="'common.loading' | transloco" />
       }
     </div>
   } @else if (errorKey(); as error) {
@@ -25,7 +25,7 @@
       role="status"
       data-testid="sources-grid-error"
     >
-      {{ error | getStrings }}
+      {{ error | transloco }}
     </p>
   } @else if (sources(); as sources) {
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -36,7 +36,7 @@
           class="col-span-full m-0 rounded-xl border border-dashed border-border-default p-6 text-center text-sm text-txt-secondary"
           data-testid="sources-grid-empty"
         >
-          {{ 'sources.empty' | getStrings }}
+          {{ 'sources.empty' | transloco }}
         </p>
       }
     </div>
@@ -45,7 +45,7 @@
       class="m-0 rounded-xl border border-dashed border-border-default p-6 text-center text-sm text-txt-secondary"
       data-testid="sources-grid-empty"
     >
-      {{ 'sources.empty' | getStrings }}
+      {{ 'sources.empty' | transloco }}
     </p>
   }
 </section>

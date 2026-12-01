@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { StringsService } from '../../core/strings/strings-service/strings-service';
 import { setRequiredInputs } from '../../testing/set-required-inputs';
-import { StringsServiceStub } from '../../testing/stubs';
 import { AppNotification } from '../notification.model';
 import { NotificationCard } from './notification-card';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const unreadNotification: AppNotification = {
   id: 'notification-1',
@@ -29,8 +28,7 @@ describe('NotificationCard', () => {
 
   async function setup(notification: AppNotification = unreadNotification) {
     await TestBed.configureTestingModule({
-      imports: [NotificationCard],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      imports: [NotificationCard, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(NotificationCard);

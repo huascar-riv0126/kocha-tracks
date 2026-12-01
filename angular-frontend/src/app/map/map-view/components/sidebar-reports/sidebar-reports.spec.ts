@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SidebarReportsComponent } from './sidebar-reports';
-import { StringsService } from '../../../../core/strings/strings-service/strings-service';
-import { STRINGS_LOADER } from '../../../../core/strings/strings-token';
 import { EventMock } from '../../../../event/event-mock.model';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('SidebarReportsComponent', () => {
   let component: SidebarReportsComponent;
@@ -28,14 +27,7 @@ describe('SidebarReportsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SidebarReportsComponent],
-      providers: [
-        StringsService,
-        {
-          provide: STRINGS_LOADER,
-          useValue: { load: () => Promise.resolve({}) },
-        },
-      ],
+      imports: [SidebarReportsComponent, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SidebarReportsComponent);

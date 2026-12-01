@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { Component, computed, inject, signal, WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import { apiErrorKey, ApiError, asApiError } from '../../core/api/api-error.model';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { MapView } from '../../map/map-view/map-view';
 import { LatLng } from '../../map/zones/zone.model';
 import { Severity } from '../details-page/severity-card/severity-card';
@@ -47,7 +47,7 @@ export const REPORT_SEVERITY_OPTIONS: readonly ReportSeverityOption[] = [
 
 @Component({
   selector: 'app-report-page',
-  imports: [GetStringsPipe, MapView],
+  imports: [TranslocoPipe, MapView],
   templateUrl: './report-page.html',
 })
 export class ReportPage {

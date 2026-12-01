@@ -8,7 +8,7 @@
         : 'bg-transparent text-[var(--color-txt-secondary)] hover:text-[var(--color-txt-primary)]'"
       (click)="selectTab('activos')"
     >
-      {{ 'sidebar.tab.active' | getStrings }}
+      {{ 'sidebar.tab.active' | transloco }}
     </button>
     <button
       class="flex-1 border-0 py-1.5 px-3 rounded-md text-xs font-semibold cursor-pointer transition-all duration-200"
@@ -17,14 +17,14 @@
         : 'bg-transparent text-[var(--color-txt-secondary)] hover:text-[var(--color-txt-primary)]'"
       (click)="selectTab('historicos')"
     >
-      {{ 'sidebar.tab.historical' | getStrings }}
+      {{ 'sidebar.tab.historical' | transloco }}
     </button>
   </div>
 
   <!-- Sección Categorías -->
   <div class="mt-5">
     <span class="block text-[11px] font-extrabold text-[var(--color-txt-primary)] tracking-wider mb-2.5">
-      {{ 'sidebar.categories.title' | getStrings }}
+      {{ 'sidebar.categories.title' | transloco }}
     </span>
     <div class="flex flex-wrap gap-1.5">
       <button 
@@ -35,7 +35,7 @@
           : 'border-[var(--color-border-default)] bg-[var(--color-surface)] text-[var(--color-txt-secondary)] hover:bg-[var(--color-neutral-50)]'"
         (click)="selectCategory(cat.key)"
       >
-        {{ cat.labelKey | getStrings }}
+        {{ cat.labelKey | transloco }}
       </button>
     </div>
   </div>
@@ -43,10 +43,10 @@
   <!-- Encabezado de la lista -->
   <div class="flex justify-between items-center mt-6 mb-3">
     <span class="text-[11px] font-extrabold text-[var(--color-txt-primary)]">
-      {{ (activeTab() === 'activos' ? 'sidebar.active.reports' : 'sidebar.historical.reports') | getStrings }} ({{ filteredEvents().length }})
+      {{ (activeTab() === 'activos' ? 'sidebar.active.reports' : 'sidebar.historical.reports') | transloco }} ({{ filteredEvents().length }})
     </span>
     <span class="text-[11px] font-medium text-[var(--color-interactive-cta)]">
-      {{ 'sidebar.city.cochabamba' | getStrings }}
+      {{ 'sidebar.city.cochabamba' | transloco }}
     </span>
   </div>
 
@@ -57,7 +57,7 @@
         role="alert"
         class="m-0 py-6 text-center text-xs text-[var(--color-txt-secondary)]"
         data-testid="sidebar-reports-error">
-        {{ error | getStrings }}
+        {{ error | transloco }}
       </p>
     } @else if (loading()) {
       <div class="flex flex-col gap-2" data-testid="sidebar-reports-skeleton">
@@ -65,7 +65,7 @@
           <app-loading-skeleton
             variant="list"
             [lines]="2"
-            [label]="'common.loading' | getStrings"
+            [label]="'common.loading' | transloco"
           />
         }
       </div>
@@ -81,7 +81,7 @@
           class="m-0 py-6 text-center text-xs text-[var(--color-txt-secondary)]"
           data-testid="sidebar-reports-empty"
         >
-          {{ 'sidebarReports.empty' | getStrings }}
+          {{ 'sidebarReports.empty' | transloco }}
         </p>
       }
     }

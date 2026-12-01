@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { LandingPage } from './landing-page';
-import { StringsService } from '../core/strings/strings-service/strings-service';
 import { getTranslocoTestingModule } from '../testing/stubs';
 
 describe('LandingPage', () => {
@@ -18,12 +17,6 @@ describe('LandingPage', () => {
       ],
       providers: [
         provideRouter([]),
-        {
-          provide: StringsService,
-          useValue: {
-            get: (key: string) => key,
-          },
-        },
       ],
     }).compileComponents();
 

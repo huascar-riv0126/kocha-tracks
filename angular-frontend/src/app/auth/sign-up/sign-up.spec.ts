@@ -2,15 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
-import { StringsServiceStub } from '@testutils/stubs';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 import { UserService } from '../../user/user-service';
 import { SignUp, SignUpPayload } from './sign-up';
 
 /**
  * UH-22.2 & UH-37 - Sign-Up form component.
  * Each `describe` block maps to one requirement of the user story.
- * Texts are rendered as translation keys because StringsServiceStub returns the key itself.
+ * Texts are rendered as translation keys because the testing module uses empty dictionaries.
  */
 describe('UH-22.2 & UH-37 Sign-Up form', () => {
   let fixture: ComponentFixture<SignUp>;
@@ -53,10 +52,9 @@ describe('UH-22.2 & UH-37 Sign-Up form', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [SignUp],
+      imports: [SignUp, getTranslocoTestingModule()],
       providers: [
         provideRouter([]),
-        { provide: StringsService, useClass: StringsServiceStub },
         { provide: UserService, useValue: userServiceMock },
       ],
     }).compileComponents();
