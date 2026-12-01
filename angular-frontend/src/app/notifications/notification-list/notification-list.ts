@@ -1,4 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { LoadingSkeleton } from '../../shared/loading-skeleton/loading-skeleton';
 import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
 import { NotificationCard } from '../notification-card/notification-card';
 import { AppNotification, NotificationType } from '../notification.model';
@@ -105,11 +106,12 @@ function matchesFilter(
 @Component({
   selector: 'app-notification-list',
   standalone: true,
-  imports: [NotificationCard, GetStringsPipe],
+  imports: [LoadingSkeleton, NotificationCard, GetStringsPipe],
   templateUrl: './notification-list.html',
 })
 export class NotificationList {
   readonly notifications = input.required<AppNotification[]>();
+  readonly loading = input(false);
 
   readonly cardClick = output<AppNotification>();
   readonly menuClick = output<AppNotification>();
@@ -144,6 +146,12 @@ export class NotificationList {
   });
 
   readonly isEmpty = computed(() => this.groups().length === 0);
+
+  readonly emptyMessageKey = computed(() =>
+    this.notifications().length === 0
+      ? 'notifications.empty.all'
+      : 'notifications.empty.filtered',
+  );
 
   filterByText(filterText: string): void {
     this.filterText.set(filterText ?? '');

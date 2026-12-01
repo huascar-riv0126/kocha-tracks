@@ -145,7 +145,9 @@ describe('NotificationList', () => {
     expect(component.isEmpty()).toBe(true);
     expect(
       element().querySelector('[data-testid="notification-list-empty"]')?.textContent?.trim(),
-    ).toBe('notifications.list.empty');
+    ).toBe('notifications.empty.all');
+    expect(element().textContent).not.toContain('notifications.empty.filtered');
+    expect(element().textContent).not.toContain('notifications.list.empty');
   });
 
   it('should filter by event type keyword', () => {
@@ -192,11 +194,24 @@ describe('NotificationList', () => {
     expect(cardElements()).toHaveLength(3);
   });
 
-  it('should show the empty message when the filter matches nothing', () => {
+  it('should show the filtered empty message when the filter matches nothing', () => {
     applyFilter('sin coincidencias');
 
     expect(component.isEmpty()).toBe(true);
-    expect(element().querySelector('[data-testid="notification-list-empty"]')).toBeTruthy();
+    expect(
+      element().querySelector('[data-testid="notification-list-empty"]')?.textContent?.trim(),
+    ).toBe('notifications.empty.filtered');
+    expect(element().textContent).not.toContain('notifications.empty.all');
+    expect(cardElements()).toHaveLength(0);
+  });
+
+  it('should show skeletons and hide empty messages while loading', async () => {
+    fixture.componentRef.setInput('loading', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(element().querySelector('[data-testid="notification-list-skeleton"]')).toBeTruthy();
+    expect(element().querySelector('[data-testid="notification-list-empty"]')).toBeNull();
     expect(cardElements()).toHaveLength(0);
   });
 

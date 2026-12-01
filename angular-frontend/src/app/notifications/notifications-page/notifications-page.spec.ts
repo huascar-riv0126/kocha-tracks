@@ -1,18 +1,92 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '../../testing/stubs';
+import { NotificationService } from '../notification-service';
+import { AppNotification } from '../notification.model';
+import { NotificationServiceStub, StringsServiceStub } from '../../testing/stubs';
 import { NotificationsPage } from './notifications-page';
+
+function daysAgo(days: number): Date {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setDate(date.getDate() - days);
+  return date;
+}
+
+const API_NOTIFICATIONS: AppNotification[] = [
+  {
+    id: '1',
+    type: 'new_event',
+    title: 'Nuevo reporte de deslizamiento en la Zona Norte',
+    description: 'Vecinos reportaron movimiento de tierra tras las lluvias de la mañana.',
+    read: false,
+    createdAt: daysAgo(0),
+    zoneName: 'Zona Norte',
+  },
+  {
+    id: '2',
+    type: 'event_update',
+    title: 'Actualización del bloqueo en Av. América',
+    description: 'El tránsito se normaliza gradualmente en ambos sentidos.',
+    read: true,
+    createdAt: daysAgo(0),
+    zoneName: 'Centro',
+  },
+  {
+    id: '3',
+    type: 'event_update',
+    title: 'Modificación en la ruta de evacuación',
+    description: 'La ruta alterna fue habilitada por Protección Civil.',
+    read: false,
+    createdAt: daysAgo(1),
+    zoneName: 'Zona Sur',
+  },
+  {
+    id: '4',
+    type: 'new_event',
+    title: 'Confirmación de reporte vecinal',
+    description: 'El reporte fue verificado por la autoridad municipal.',
+    read: false,
+    createdAt: daysAgo(1),
+    zoneName: 'Zona Oeste',
+  },
+  {
+    id: '5',
+    type: 'event_end',
+    title: 'Finalización de obras en Av. Blanco Galindo',
+    description: 'Los trabajos concluyeron y el tránsito fue restablecido.',
+    read: true,
+    createdAt: daysAgo(3),
+    zoneName: 'Zona Norte',
+  },
+  {
+    id: '6',
+    type: 'event_end',
+    title: 'Cierre de vía finalizado',
+    description: 'La vía fue reabierta después de la inspección técnica.',
+    read: false,
+    createdAt: daysAgo(5),
+    zoneName: 'Zona Este',
+  },
+];
 
 describe('NotificationsPage', () => {
   let component: NotificationsPage;
   let fixture: ComponentFixture<NotificationsPage>;
+  let notificationService: NotificationServiceStub;
 
   async function setup() {
+    notificationService = new NotificationServiceStub();
+    notificationService.getByUserId.mockReturnValue(of(API_NOTIFICATIONS.map((item) => ({ ...item }))));
+
     await TestBed.configureTestingModule({
       imports: [NotificationsPage],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      providers: [
+        { provide: StringsService, useClass: StringsServiceStub },
+        { provide: NotificationService, useValue: notificationService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(NotificationsPage);
@@ -41,6 +115,11 @@ describe('NotificationsPage', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should load notifications from the API on init', () => {
+    expect(notificationService.getByUserId).toHaveBeenCalledWith(1);
+    expect(component.notifications()).toHaveLength(6);
   });
 
   it('should render the title, every filter pill and the bulk action', () => {
@@ -105,17 +184,27 @@ describe('NotificationsPage', () => {
     );
   });
 
-  it('should mark the clicked notification as read', () => {
+  it('should delegate the loading skeleton to the notification list', async () => {
+    component.loading.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(element().querySelector('[data-testid="notification-list-skeleton"]')).toBeTruthy();
+    expect(cardElements()).toHaveLength(0);
+  });
+
+  it('should mark the clicked notification as read through the API', () => {
     expect(component.notifications()[0].read).toBe(false);
 
     cardElements()[0].click();
     fixture.detectChanges();
 
+    expect(notificationService.markAsRead).toHaveBeenCalledWith(1, 1);
     expect(component.notifications()[0].read).toBe(true);
     expect(component.unreadCount()).toBe(3);
   });
 
-  it('should mark every notification as read and disable the bulk action', () => {
+  it('should mark every notification as read through the API and disable the bulk action', () => {
     const markAllButton = element().querySelector(
       '[data-testid="mark-all-read"]',
     ) as HTMLButtonElement;
@@ -124,8 +213,35 @@ describe('NotificationsPage', () => {
     markAllButton.click();
     fixture.detectChanges();
 
+    expect(notificationService.markAllAsRead).toHaveBeenCalledWith(1);
     expect(component.notifications().every((notification) => notification.read)).toBe(true);
     expect(component.unreadCount()).toBe(0);
     expect(markAllButton.disabled).toBe(true);
+  });
+
+  it('should keep the notification unread and show an error when PATCH fails', () => {
+    notificationService.markAsRead.mockReturnValueOnce(
+      throwError(() => ({ status: 500, message: 'Fallo del servidor' })),
+    );
+
+    cardElements()[0].click();
+    fixture.detectChanges();
+
+    expect(component.notifications()[0].read).toBe(false);
+    expect(component.errorKey()).toBe('common.error.500');
+    expect(element().querySelector('[data-testid="notifications-page-error"]')).toBeTruthy();
+  });
+
+  it('should announce a 429 error when the bulk PATCH is rate limited', () => {
+    notificationService.markAllAsRead.mockReturnValueOnce(
+      throwError(() => ({ status: 429, message: 'Demasiadas peticiones' })),
+    );
+
+    (element().querySelector('[data-testid="mark-all-read"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(component.errorKey()).toBe('common.error.429');
+    expect(component.unreadCount()).toBe(4);
+    expect(element().textContent).toContain('common.error.429');
   });
 });

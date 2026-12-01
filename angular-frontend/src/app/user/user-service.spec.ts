@@ -1,12 +1,31 @@
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { UserService, USERS_API_URL, CreateUserRequest, UserResponse } from './user-service';
-import { isDevMode } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
+import {
+  currentUser,
+  CreateUserRequest,
+  LOGIN_API_URL,
+  USERS_API_URL,
+  UserResponse,
+  UserService,
+} from './user-service';
 
 describe('UH-37 UserService', () => {
   let service: UserService;
   let httpMock: HttpTestingController;
+
+  const payload: CreateUserRequest = {
+    username: 'eduardo_qa',
+    email: 'eduardo@example.com',
+    password: 'password123',
+  };
+  const mockResponse: UserResponse = {
+    id: 1,
+    username: 'eduardo_qa',
+    role: 'USER',
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -15,47 +34,120 @@ describe('UH-37 UserService', () => {
 
     service = TestBed.inject(UserService);
     httpMock = TestBed.inject(HttpTestingController);
+    currentUser.set(null);
   });
 
   afterEach(() => {
     httpMock.verify();
   });
 
-
   it('should be created and define the base API URL constant', () => {
-    expect(service).toBeTruthy();
-  
-    const expectedUrl = isDevMode()
-      ? 'http://localhost:8080/api/v1/users'
-      : 'https://kocha-tracks.onrender.com/api/v1/users';
+    const expectedUrl = `${environment.apiBaseUrl}/api/v1/users`;
 
+    expect(service).toBeTruthy();
     expect(service.apiUrl).toBe(expectedUrl);
     expect(USERS_API_URL).toBe(expectedUrl);
+    expect(service.loginUrl).toBe(`${environment.apiBaseUrl}/api/v1/auth/login`);
+    expect(LOGIN_API_URL).toBe(service.loginUrl);
   });
 
-  it('should send a POST request with the user payload to the API URL', () => {
-    const payload: CreateUserRequest = {
-      username: 'eduardo_qa',
-      email: 'eduardo@example.com',
-      password: 'password123',
-    };
+  it('gets all users', async () => {
+    const result = firstValueFrom(service.getAllUsers());
 
-    const mockResponse: UserResponse = {
-      id: 1,
-      username: 'eduardo_qa',
-      role: 'USER',
-    };
+    const req = httpMock.expectOne(USERS_API_URL);
+    expect(req.request.method).toBe('GET');
+    req.flush([mockResponse]);
 
-    let actualResponse: UserResponse | undefined;
-    service.createUser(payload).subscribe((res) => {
-      actualResponse = res;
-    });
+    await expect(result).resolves.toEqual([mockResponse]);
+  });
+
+  it('gets one user by id', async () => {
+    const result = firstValueFrom(service.getUserById(7));
+
+    const req = httpMock.expectOne(`${USERS_API_URL}/7`);
+    expect(req.request.method).toBe('GET');
+    req.flush(mockResponse);
+
+    await expect(result).resolves.toEqual(mockResponse);
+  });
+
+  it('should send a POST request with the user payload to the API URL', async () => {
+    const result = firstValueFrom(service.createUser(payload));
 
     const req = httpMock.expectOne(USERS_API_URL);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(payload);
 
+    req.flush(mockResponse, { status: 201, statusText: 'Created' });
+    await expect(result).resolves.toEqual(mockResponse);
+  });
+
+  it('updates a user with PUT', async () => {
+    const result = firstValueFrom(service.updateUser(7, payload));
+
+    const req = httpMock.expectOne(`${USERS_API_URL}/7`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(payload);
+    req.flush({ ...mockResponse, id: 7 });
+
+    await expect(result).resolves.toEqual({ ...mockResponse, id: 7 });
+  });
+
+  it('deletes a user and reads the backend flag', async () => {
+    const result = firstValueFrom(service.deleteUser(7));
+
+    const req = httpMock.expectOne(`${USERS_API_URL}/7`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({ deleted: true });
+
+    await expect(result).resolves.toEqual({ deleted: true });
+  });
+
+  it('logs in through the auth endpoint', async () => {
+    const credentials = { email: 'eduardo@example.com', password: 'password123' };
+    const result = firstValueFrom(service.loginUser(credentials));
+
+    const req = httpMock.expectOne(LOGIN_API_URL);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(credentials);
     req.flush(mockResponse);
-    expect(actualResponse).toEqual(mockResponse);
+
+    await expect(result).resolves.toEqual(mockResponse);
+  });
+
+  it('clears the current user on logout', () => {
+    currentUser.set(mockResponse);
+
+    service.logout();
+
+    expect(currentUser()).toBeNull();
+  });
+
+  it('maps a 404 to a friendly ApiError', async () => {
+    const result = firstValueFrom(service.getUserById(99));
+
+    httpMock.expectOne(`${USERS_API_URL}/99`).flush(
+      { status: 404, message: 'User not found' },
+      { status: 404, statusText: 'Not Found' },
+    );
+
+    await expect(result).rejects.toMatchObject({
+      status: 404,
+      message: expect.stringContaining('No encontramos'),
+    });
+  });
+
+  it('maps a 429 to a friendly ApiError', async () => {
+    const result = firstValueFrom(service.getAllUsers());
+
+    httpMock.expectOne(USERS_API_URL).flush(
+      { status: 429, message: 'Too many requests' },
+      { status: 429, statusText: 'Too Many Requests' },
+    );
+
+    await expect(result).rejects.toMatchObject({
+      status: 429,
+      message: expect.stringContaining('Demasiadas peticiones'),
+    });
   });
 });

@@ -141,7 +141,7 @@
     <button
       type="button"
       (click)="onSave()"
-      [disabled]="!isValid()"
+      [disabled]="!isValid() || saving()"
       class="flex-1 rounded-lg border-0 bg-[var(--color-interactive-cta)] px-3 py-2 text-[12px] font-semibold text-white cursor-pointer transition-colors hover:bg-[var(--color-interactive-cta-hover)] disabled:cursor-not-allowed disabled:opacity-40"
       data-testid="zone-config-save"
     >

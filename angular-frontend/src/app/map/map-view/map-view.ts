@@ -2,21 +2,26 @@ import {
   AfterViewInit,
   ApplicationRef,
   Component,
+  computed,
   createComponent,
   effect,
   EnvironmentInjector,
-  Inject,
+  inject,
   input,
   OnDestroy,
+  OnInit,
   output,
   PLATFORM_ID,
+  signal,
   type ComponentRef,
   type Type,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import type * as Leaflet from 'leaflet';
-import { EventMockService } from '../../event/event-mock';
+import { apiErrorKey, ApiError, asApiError } from '../../core/api/api-error.model';
+import { EventService } from '../../event/event-service';
 import { EventMock } from '../../event/event-mock.model';
 import type { LatLng, ZoneMapOverlay } from '../zones/zone.model';
 import { SidebarReportsComponent } from './components/sidebar-reports/sidebar-reports';
@@ -42,7 +47,7 @@ const ZONE_FILL_COLOR = '#f97316';
   templateUrl: './map-view.html',
   styleUrl: './map-view.css',
 })
-export class MapView implements AfterViewInit, OnDestroy {
+export class MapView implements OnInit, AfterViewInit, OnDestroy {
   readonly mapId = input<string>('map');
   readonly embedded = input<boolean>(false);
   readonly zoneOverlays = input<ZoneMapOverlay[]>([]);
@@ -69,7 +74,6 @@ export class MapView implements AfterViewInit, OnDestroy {
   private leaflet?: typeof Leaflet;
   private zoneLayer?: Leaflet.LayerGroup;
   private undoPopup?: Leaflet.Popup;
-  private readonly isBrowser: boolean;
   private destroyed = false;
   private resizeObserver?: ResizeObserver;
   private markersMap: Map<number, Leaflet.CircleMarker> = new Map();
@@ -78,23 +82,55 @@ export class MapView implements AfterViewInit, OnDestroy {
   private selectionMarker?: Leaflet.CircleMarker;
   private selectionClickEnabled = false;
 
-  constructor(
-    @Inject(PLATFORM_ID) platformId: object,
-    private router: Router,
-    private eventMockService: EventMockService,
-    private readonly environmentInjector: EnvironmentInjector,
-    private readonly applicationRef: ApplicationRef,
-  ) {
-    this.isBrowser = isPlatformBrowser(platformId);
+  private readonly router = inject(Router);
+  private readonly eventService = inject(EventService);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+  private readonly applicationRef = inject(ApplicationRef);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly eventSubscription = new Subscription();
 
+  /** `null` significa "todavía no cargado"; `[]` es una respuesta válida y vacía. */
+  readonly events = signal<readonly EventMock[] | null>(null);
+  readonly eventsLoading = signal(false);
+  readonly eventsError = signal<ApiError | null>(null);
+  readonly eventsErrorKey = computed(() =>
+    this.eventsError() ? apiErrorKey(this.eventsError()) : null,
+  );
+
+  constructor() {
     effect(() => {
       const overlays = this.zoneOverlays();
       const interactive = this.zoneInteractive();
       if (!this.leaflet || !this.map) return;
       this.renderZoneOverlays(overlays, interactive);
     });
+    effect(() => {
+      const events = this.events();
+      if (!this.leaflet || !this.map) return;
+      this.renderMarkers(this.leaflet, this.map, events ?? []);
+    });
     effect(() => this.syncSelectionMarker(this.selectedLocation()));
     effect(() => this.syncSelectableCursor(this.selectable()));
+  }
+
+  ngOnInit(): void {
+    // El mapa embebido del formulario no necesita eventos y SSR no debe llamar a la API.
+    if (!this.isBrowser || !this.showEvents()) return;
+
+    this.eventsLoading.set(true);
+    this.eventSubscription.add(
+      this.eventService.getAllEvents().subscribe({
+        next: (events) => {
+          this.events.set(events);
+          this.eventsLoading.set(false);
+        },
+        error: (error: unknown) => {
+          this.eventsError.set(asApiError(error));
+          this.eventsLoading.set(false);
+        },
+      }),
+    );
   }
 
   /**
@@ -165,7 +201,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     });
 
     if (this.showEvents()) {
-      this.renderMarkers(L, map);
+      this.renderMarkers(L, map, this.events() ?? []);
     }
     this.renderZoneOverlays(this.zoneOverlays(), this.zoneInteractive());
     this.syncSelectionMarker(this.selectedLocation());
@@ -309,8 +345,15 @@ export class MapView implements AfterViewInit, OnDestroy {
     }
   }
 
-  private renderMarkers(L: typeof Leaflet, map: Leaflet.Map): void {
-    const events = this.eventMockService.getEvents();
+  private renderMarkers(
+    L: typeof Leaflet,
+    map: Leaflet.Map,
+    events: readonly EventMock[],
+  ): void {
+    this.markersMap.forEach((marker) => marker.remove());
+    this.markersMap.clear();
+    this.popupRefs.forEach((ref) => this.destroyPopupComponent(ref));
+    this.popupRefs.clear();
 
     events.forEach((event) => {
       const markerColor = event.state === 'activo' ? '#ef4444' : '#22c55e';
@@ -359,6 +402,7 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.eventSubscription.unsubscribe();
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
     this.closeUndoPopup();

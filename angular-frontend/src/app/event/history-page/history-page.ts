@@ -1,14 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { pendingUntilEvent, toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { pendingUntilEvent, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { catchError, of, switchMap } from 'rxjs';
+import { apiErrorKey, ApiError, asApiError } from '../../core/api/api-error.model';
+import { SourcesService } from '../../sources-page/sources-service';
 import { EventMock } from '../event-mock.model';
 import { EventHistory } from '../event-history/event-history';
 import { EventChange } from '../event-history/event-change.model';
+import { EventHistoryService } from '../event-history-service';
 import { HistoryEventCard } from './history-event-card/history-event-card';
-import { HistorySourcesCard } from './history-sources-card/history-sources-card';
+import { HistorySourcesCard, HistorySource } from './history-sources-card/history-sources-card';
 import { HistoryHelpCard } from './history-help-card/history-help-card';
-import { getEventHistoryExample } from './history-page.mock';
 
 @Component({
   selector: 'app-event-history-page',
@@ -25,27 +28,45 @@ import { getEventHistoryExample } from './history-page.mock';
 })
 export class EventHistoryPage {
   readonly event = input.required<EventMock>();
-  private readonly transloco = inject(TranslocoService);
-  // SSR must wait for the initial dictionary, including native filesystem-based loading.
-  private readonly translations = toSignal(
-    this.transloco.selectTranslation().pipe(pendingUntilEvent()),
-  );
-  protected readonly example = computed(() => getEventHistoryExample(this.event().id));
-  protected readonly changes = computed<readonly EventChange[]>(() => {
-    // Rebuild presentation text only after the current language has finished loading.
-    if (!this.translations()) return [];
 
-    return this.example().changes.map((change) => ({
-      id: change.id,
-      version: change.version,
-      occurredAt: change.occurredAt,
-      type: change.type,
-      title: this.transloco.translate<string>(change.titleKey),
-      field: this.transloco.translate<string>(change.fieldKey),
-      before: this.transloco.translate<string>(change.beforeKey),
-      after: this.transloco.translate<string>(change.afterKey),
-      description: this.transloco.translate<string>(change.descriptionKey),
-      isExample: true,
-    }));
+  private readonly historyService = inject(EventHistoryService);
+  private readonly sourcesService = inject(SourcesService);
+
+  private readonly historyError = signal<ApiError | null>(null);
+  private readonly sourcesError = signal<ApiError | null>(null);
+
+  /** `null` significa cargando; un array vacío es una respuesta válida sin historial. */
+  private readonly historyRequest = toSignal<readonly EventChange[] | null>(
+    toObservable(this.event).pipe(
+      switchMap((event) =>
+        this.historyService.getHistoryByEventId(event.id).pipe(
+          catchError((error: unknown) => {
+            this.historyError.set(asApiError(error));
+            return of<readonly EventChange[]>([]);
+          }),
+        ),
+      ),
+      pendingUntilEvent(),
+    ),
+    { initialValue: null },
+  );
+
+  private readonly sourcesRequest = toSignal<readonly HistorySource[] | null>(
+    this.sourcesService.getSources().pipe(
+      catchError((error: unknown) => {
+        this.sourcesError.set(asApiError(error));
+        return of<readonly HistorySource[]>([]);
+      }),
+      pendingUntilEvent(),
+    ),
+    { initialValue: null },
+  );
+
+  readonly loading = computed(() => this.historyRequest() === null || this.sourcesRequest() === null);
+  readonly errorKey = computed(() => {
+    const error = this.historyError() ?? this.sourcesError();
+    return error ? apiErrorKey(error) : null;
   });
+  readonly changes = computed<readonly EventChange[]>(() => this.historyRequest() ?? []);
+  readonly sources = computed<readonly HistorySource[]>(() => this.sourcesRequest() ?? []);
 }

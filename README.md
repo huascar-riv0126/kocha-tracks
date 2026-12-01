@@ -1,4 +1,4 @@
-s# Kocha Tracks
+# Kocha Tracks
 
 Kocha Tracks es un proyecto full-stack que permite a los usuarios consultar sobre eventos que afectan la transitabilidad de las calles de Cochabamba, sin requerir tener el GPS activo en todo momento ni iniciar sesión. 
 
@@ -100,6 +100,8 @@ El archivo queda en `springboot-backend/.env`, está ignorado por Git y contiene
 DB_URL=jdbc:postgresql://localhost:5432/kocha_tracks_db
 DB_USERNAME=kocha
 DB_PASSWORD=kocha_local
+# Opcional: orígenes permitidos por CORS, separados por comas.
+CORS_ALLOWED_ORIGINS=http://localhost:4200,http://localhost:4000,https://kocha-tracks.netlify.app
 ```
 
 Spring carga ese archivo mediante `spring.config.import=optional:file:.env[.properties]`, relativo al **directorio desde donde ejecutas Maven**. Por eso debes ejecutar el wrapper dentro de `springboot-backend`. Usa el formato `CLAVE=valor`, sin `export`; no hace falta cargarlo con `source`. Las variables exportadas en tu terminal tienen prioridad sobre el archivo: comprueba que no haya valores antiguos de `DB_URL`, `DB_USERNAME` o `DB_PASSWORD` antes de arrancar.
@@ -120,7 +122,9 @@ npm start
 
 Abre `http://localhost:4200`. Algunas rutas para explorar son `/map`, `/fuentes`, `/zonas-interes`, `/login`, `/register` y `/perfil`.
 
-**Estado actual de la integración:** eventos, fuentes y zonas del frontend usan datos simulados (`EventMockService`, `SourcesService` y `ZONES_MOCK`). Las pantallas de login/registro no completan un flujo de autenticación contra la API. No hay un archivo `src/environments` ni una variable de URL de API que configurar actualmente. La interfaz puede arrancar sin el backend; para comprobar el entorno completo, verifica la API por separado.
+La URL base de la API se define en `angular-frontend/src/environments/environment.ts` (desarrollo: `http://localhost:8080`) y se sustituye por `environment.production.ts` (producción: `https://kocha-tracks.onrender.com`) durante `npm run build`. Para compilar con la configuración de desarrollo usa `npm run build:dev`. `npm start` ya sirve con esa configuración. El backend toma sus orígenes CORS de `cors.allowed-origins`, que puede sobreescribirse con la variable de entorno `CORS_ALLOWED_ORIGINS` (lista separada por comas); por defecto permite `4200`, `4000` y el dominio de Netlify, e incluye `PATCH`.
+
+**Estado actual de la integración:** el frontend consume la API real en eventos, detalle/historial, mapa, fuentes, reportes, zonas, notificaciones y foro. La URL base se centraliza por entorno y el backend expone CORS parametrizable con `PATCH` permitido. Los mocks quedan únicamente como fixtures de pruebas. La interfaz puede arrancar sin backend, pero los listados mostrarán el estado de error/red; para comprobar el flujo completo, levanta la API y haz login primero.
 
 ### 5. Comprobar el entorno
 
@@ -132,6 +136,22 @@ curl -I http://localhost:4200
 ```
 
 En una base recién creada, la API debe responder `200` con `[]`. El frontend debe responder `200` y mostrar la página en el navegador. Una respuesta `404` en la raíz `http://localhost:8080/` es normal: no hay un controlador para `/`.
+
+Para verificar la integración completa con el backend en marcha, comprueba estos endpoints (tras hacer `POST /api/v1/auth/login` y conservar la sesión si el endpoint lo requiere):
+
+```bash
+curl.exe -i -X POST http://localhost:8080/api/v1/auth/login -H "Content-Type: application/json" -d "{\"email\":\"<correo>\",\"password\":\"<contraseña>\"}"
+curl.exe -i http://localhost:8080/api/v1/events
+curl.exe -i http://localhost:8080/api/v1/sources
+curl.exe -i http://localhost:8080/api/v1/zones
+curl.exe -i http://localhost:8080/api/v1/users/1/notifications
+curl.exe -i http://localhost:8080/api/v1/conversations
+curl.exe -i "http://localhost:8080/api/v1/conversations/messages?conversationId=1"
+curl.exe -i -X PATCH http://localhost:8080/api/v1/users/1/notifications/1/read -H "Origin: http://localhost:4200"
+curl.exe -i -X PATCH http://localhost:8080/api/v1/conversations/messages/1 -H "Origin: http://localhost:4200" -H "Content-Type: application/json" -d "{\"content\":\"Texto actualizado\"}"
+```
+
+El `PATCH` con `Origin: http://localhost:4200` confirma que CORS permite el método. El límite de peticiones es `10/min` para `/api/**` y `5/min` para `/api/v1/sources`; espera entre comprobaciones para no recibir `429`.
 
 Con Compose, también puedes inspeccionar las migraciones aplicadas y las tablas:
 
@@ -147,7 +167,7 @@ Se esperan la migración `1` exitosa y las tablas `employees`, `sources`, `users
 Frontend, desde `angular-frontend`:
 
 ```bash
-npm test -- --watch=false
+npm run test
 npm run build
 ```
 
@@ -184,7 +204,7 @@ Para retomarlo, ejecuta `docker compose up -d --wait db`, `./mvnw spring-boot:ru
 | Cambiar usuario/contraseña en Compose no cambia la base | Las variables `POSTGRES_*` solo inicializan un volumen vacío; una base existente conserva sus usuarios y contraseñas. |
 | Fallo de Flyway o de validación de Hibernate | Revisa la primera causa en los logs y las migraciones; no cambies `ddl-auto=validate` para ocultarlo. |
 | `ng: command not found` | Ejecuta `npm ci` y luego `npm start` desde `angular-frontend`. |
-| Puerto `8080` o `4200` ocupado | Detén tu otro proceso o usa `PORT=8081 ./mvnw spring-boot:run` / `npm start -- --port 4201`; adapta las URLs de comprobación. El CORS del backend permite los orígenes locales `4200` y `4000`. |
+| Puerto `8080` o `4200` ocupado | Detén tu otro proceso o usa `PORT=8081 ./mvnw spring-boot:run` / `npm start -- --port 4201`; adapta las URLs de comprobación. El CORS del backend permite los orígenes locales `4200` y `4000` y se ajusta con `CORS_ALLOWED_ORIGINS`. |
 | Respuesta `429` en la API durante comprobaciones repetidas | `/api/v1/sources` y sus subrutas comparten un límite de 5 solicitudes/minuto por IP; el resto de `/api/**` comparte uno de 10/minuto por IP. Espera a que se repongan antes de repetir. |
 | El mapa no carga sus teselas | Revisa tu conexión a Internet y los errores de red del navegador. |
 
@@ -283,4 +303,5 @@ El proyecto incluye SSR (`outputMode: "server"` en `angular.json`), además de r
 * Configura el "Base directory" apuntando a la carpeta `angular-frontend`.
 * Configura el "Build command" como: `npm run build`.
 * La salida del navegador está en `dist/angular-frontend/browser` y la del servidor en `dist/angular-frontend/server`; configura el soporte SSR de la plataforma si lo necesitas.
-* Actualmente el frontend usa mocks y no tiene una URL de API configurable. La integración con la API desplegada requiere implementarse en el código; agregar una variable en Netlify por sí solo no la conecta.
+* El build de Netlify (`npm run build`) usa `src/environments/environment.production.ts`, que apunta a `https://kocha-tracks.onrender.com`. El frontend todavía consume mocks en varias pantallas; la integración completa requiere implementarse en el código, no solo configurar variables en Netlify.
+* En Render, agrega `CORS_ALLOWED_ORIGINS` con el origen real del sitio de Netlify (por ejemplo `https://tu-sitio.netlify.app`) para que el navegador permita las peticiones.

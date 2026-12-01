@@ -1,5 +1,6 @@
 package hre.dev.springboot_backend.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -13,10 +14,15 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     private final RateLimitInterceptor rateLimitInterceptor;
     private final RequestLoggingInterceptor requestLoggerInterceptor;
+    private final String[] allowedOrigins;
 
-    public WebMvcConfig(RateLimitInterceptor rateLimitInterceptor, RequestLoggingInterceptor requestLoggerInterceptor) {
+    public WebMvcConfig(
+            RateLimitInterceptor rateLimitInterceptor,
+            RequestLoggingInterceptor requestLoggerInterceptor,
+            @Value("${cors.allowed-origins}") String[] allowedOrigins) {
         this.rateLimitInterceptor = rateLimitInterceptor;
         this.requestLoggerInterceptor = requestLoggerInterceptor;
+        this.allowedOrigins = allowedOrigins;
     }
 
     @Override
@@ -33,8 +39,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins("http://localhost:4200", "http://localhost:4000", "https://kocha-tracks.netlify.app/")
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedOrigins(allowedOrigins)
+                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .exposedHeaders("X-RateLimit-Remaining", "X-RateLimit-Retry-After-Seconds");
     }

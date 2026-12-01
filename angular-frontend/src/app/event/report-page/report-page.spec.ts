@@ -3,7 +3,7 @@ import { Component, input, output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { StringsServiceStub } from '@testutils/stubs';
 import { StringsService } from '../../core/strings/strings-service/strings-service';
@@ -268,5 +268,40 @@ describe('UH-55 - ReportPage', () => {
     const actions = query('report-submit').parentElement as HTMLElement;
     expect(actions.classList).toContain('flex-col-reverse');
     expect(actions.classList).toContain('sm:flex-row');
+  });
+
+  it('debería desactivar el botón mientras la API responde', () => {
+    const pending = new Subject<unknown>();
+    reportService.submitReport.mockReturnValueOnce(pending.asObservable());
+    fillRequiredFields();
+
+    submit();
+
+    expect(query<HTMLButtonElement>('report-submit').disabled).toBe(true);
+    expect(fixture.componentInstance.submitting()).toBe(true);
+
+    pending.next({});
+    pending.complete();
+    fixture.detectChanges();
+
+    expect(query<HTMLButtonElement>('report-submit').disabled).toBe(false);
+    expect(query('report-success')).toBeTruthy();
+  });
+
+  it('debería anunciar el error de la API sin perder los datos del formulario', () => {
+    reportService.submitReport.mockReturnValueOnce(
+      throwError(() => ({ status: 429, message: 'Demasiadas peticiones' })),
+    );
+    fillRequiredFields();
+
+    submit();
+
+    const errorBanner = query('report-error');
+    expect(errorBanner.getAttribute('role')).toBe('alert');
+    expect(errorBanner.getAttribute('aria-live')).toBe('assertive');
+    expect(errorBanner.textContent?.trim()).toBe('common.error.429');
+    expect(query('report-success')).toBeNull();
+    expect(query<HTMLInputElement>('report-title-input').value).toBe('  Bloqueo en Av. Heroínas  ');
+    expect(query<HTMLButtonElement>('report-submit').disabled).toBe(false);
   });
 });

@@ -8,10 +8,19 @@
     aria-label="{{ 'zones.sidebar.ariaLabel' | getStrings }}"
   >
     <div class="zones-list-slot shrink-0">
+      @if (errorKey(); as error) {
+        <p
+          role="alert"
+          class="m-4 rounded-md border border-border-default bg-surface px-4 py-3 text-sm text-txt-secondary"
+          data-testid="zones-page-error">
+          {{ error | getStrings }}
+        </p>
+      }
       <app-zones-list
         [zones]="zones()"
         [selectedId]="selectedId()"
         [editingId]="editingId()"
+        [loading]="loading()"
         (zoneSelected)="onZoneSelected($event)"
         (createNew)="onCreateNew()"
         (editZone)="onEditZone($event)"
@@ -24,6 +33,7 @@
           [zone]="editingZone()"
           [center]="draftCenter()"
           [points]="draftPoints()"
+          [saving]="saving()"
           (save)="onSave($event)"
           (cancel)="onCancel()"
           (undoPoint)="onUndoPoint()"

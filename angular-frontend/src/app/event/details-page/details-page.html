@@ -1,13 +1,36 @@
-<main class="flex flex-row gap-8 px-20 py-10">
-  <app-details-card [event]="event()" class="min-w-0 flex-2" />
-  <div class="flex min-w-0 flex-1 flex-col gap-6">
-    <app-severity-card [severity]="event()!.severity" />
-    <a
-      [routerLink]="['/evento', event().id, 'historial']"
-      class="inline-flex items-center justify-center rounded-md border border-border-default bg-surface px-4 py-3 text-sm font-semibold text-link hover:bg-section-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary"
+@if (loading()) {
+  <main class="flex flex-row gap-8 px-20 py-10" data-testid="details-page-skeleton">
+    <app-loading-skeleton
+      class="min-w-0 flex-2"
+      variant="card"
+      [lines]="4"
+      [label]="'common.loading' | getStrings"
+    />
+    <div class="flex min-w-0 flex-1 flex-col gap-6">
+      <app-loading-skeleton variant="text" [lines]="3" [label]="'common.loading' | getStrings" />
+      <app-loading-skeleton variant="list" [lines]="3" [label]="'common.loading' | getStrings" />
+    </div>
+  </main>
+} @else if (errorCode(); as code) {
+  <main class="px-20 py-10" data-testid="details-page-error">
+    <p
+      class="m-0 rounded-xl border border-dashed border-border-default p-6 text-center text-sm text-txt-secondary"
     >
-      {{ 'eventHistoryPage.openHistory' | getStrings }}
-    </a>
-    <app-actions-card />
-  </div>
-</main>
+      {{ ('common.error.' + code) | getStrings }}
+    </p>
+  </main>
+} @else {
+  <main class="flex flex-row gap-8 px-20 py-10">
+    <app-details-card [event]="event()" class="min-w-0 flex-2" />
+    <div class="flex min-w-0 flex-1 flex-col gap-6">
+      <app-severity-card [severity]="event()!.severity" />
+      <a
+        [routerLink]="['/evento', event().id, 'historial']"
+        class="inline-flex items-center justify-center rounded-md border border-border-default bg-surface px-4 py-3 text-sm font-semibold text-link hover:bg-section-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary"
+      >
+        {{ 'eventHistoryPage.openHistory' | getStrings }}
+      </a>
+      <app-actions-card />
+    </div>
+  </main>
+}

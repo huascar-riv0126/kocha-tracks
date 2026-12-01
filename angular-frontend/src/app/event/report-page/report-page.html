@@ -19,9 +19,19 @@
       @if (submitted()) {
         <p
           role="status"
+          aria-live="polite"
           class="rounded-md border border-status-success-500 bg-status-success-100 px-4 py-3 text-sm font-medium text-status-success-600"
           data-testid="report-success">
           {{ 'report.success' | getStrings }}
+        </p>
+      }
+      @if (submitErrorKey(); as error) {
+        <p
+          role="alert"
+          aria-live="assertive"
+          class="rounded-md border border-status-danger-500 bg-status-danger-100 px-4 py-3 text-sm font-medium text-status-danger-600"
+          data-testid="report-error">
+          {{ error | getStrings }}
         </p>
       }
 
@@ -284,9 +294,10 @@
         </button>
         <button
           type="submit"
-          class="h-11 cursor-pointer rounded-md bg-interactive-cta px-6 text-sm font-semibold text-on-dark transition-colors hover:bg-interactive-cta-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary"
+          [disabled]="submitting()"
+          class="h-11 cursor-pointer rounded-md bg-interactive-cta px-6 text-sm font-semibold text-on-dark transition-colors hover:bg-interactive-cta-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary disabled:cursor-wait disabled:opacity-70"
           data-testid="report-submit">
-          {{ 'report.actions.submit' | getStrings }}
+          {{ submitting() ? ('common.loading' | getStrings) : ('report.actions.submit' | getStrings) }}
         </button>
       </div>
     </form>

@@ -12,9 +12,16 @@ describe('ZonesList', () => {
   let component: ZonesList;
   let fixture: ComponentFixture<ZonesList>;
 
-  async function setup(
-    inputs: { selectedId?: number | null; editingId?: number | null } = {},
-  ) {
+  interface SetupInputs {
+    zones?: typeof ZONES_MOCK;
+    selectedId?: number | null;
+    editingId?: number | null;
+    loading?: boolean;
+    filtered?: boolean;
+  }
+
+  async function setup(inputs: SetupInputs = {}) {
+    TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
       imports: [ZonesList],
       providers: [{ provide: StringsService, useClass: StringsServiceStub }],
@@ -23,16 +30,17 @@ describe('ZonesList', () => {
     fixture = TestBed.createComponent(ZonesList);
     component = fixture.componentInstance;
     setRequiredInputs(fixture, {
-      zones: ZONES_MOCK,
+      zones: inputs.zones ?? ZONES_MOCK,
       selectedId: inputs.selectedId ?? null,
       editingId: inputs.editingId ?? null,
     });
+    fixture.componentRef.setInput('loading', inputs.loading ?? false);
+    fixture.componentRef.setInput('filtered', inputs.filtered ?? false);
     fixture.detectChanges();
     await fixture.whenStable();
   }
 
   beforeEach(async () => {
-    TestBed.resetTestingModule();
     await setup();
   });
 
@@ -54,7 +62,6 @@ describe('ZonesList', () => {
   });
 
   it('should mark the selected zone', async () => {
-    TestBed.resetTestingModule();
     await setup({ selectedId: 1 });
     const cards = fixture.debugElement.queryAll(By.directive(ZoneCard));
     expect(cards[0].componentInstance.selected()).toBe(true);
@@ -62,7 +69,6 @@ describe('ZonesList', () => {
   });
 
   it('should mark the editing zone', async () => {
-    TestBed.resetTestingModule();
     await setup({ selectedId: 1, editingId: 1 });
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('[data-testid="zone-card-editing"]')).toBeTruthy();
@@ -93,18 +99,29 @@ describe('ZonesList', () => {
     expect(deleteSpy).toHaveBeenCalledWith(ZONES_MOCK[0]);
   });
 
-  it('should show empty state when there are no zones', async () => {
-    TestBed.resetTestingModule();
-    await TestBed.configureTestingModule({
-      imports: [ZonesList],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
-    }).compileComponents();
-    const emptyFixture = TestBed.createComponent(ZonesList);
-    setRequiredInputs(emptyFixture, { zones: [] });
-    emptyFixture.detectChanges();
-    await emptyFixture.whenStable();
-    const el: HTMLElement = emptyFixture.nativeElement;
-    expect(el.querySelector('[data-testid="zones-list-empty"]')).toBeTruthy();
-    expect(el.querySelector('app-zone-card')).toBeNull();
+  it('should show skeletons and hide the empty message while loading', async () => {
+    await setup({ loading: true });
+
+    expect(fixture.nativeElement.querySelector('[data-testid="zones-list-skeleton"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="zones-list-empty"]')).toBeNull();
+    expect(fixture.debugElement.queryAll(By.directive(ZoneCard))).toHaveLength(0);
+  });
+
+  it('should show the empty state when there are no zones', async () => {
+    await setup({ zones: [] });
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="zones-list-empty"]')?.textContent?.trim(),
+    ).toBe('zones.empty');
+    expect(fixture.nativeElement.querySelector('app-zone-card')).toBeNull();
+  });
+
+  it('should show the filtered empty message when a filter hides every zone', async () => {
+    await setup({ zones: [], filtered: true });
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="zones-list-empty"]')?.textContent?.trim(),
+    ).toBe('zones.filtered.empty');
+    expect(fixture.nativeElement.textContent).not.toContain('zones.empty');
   });
 });

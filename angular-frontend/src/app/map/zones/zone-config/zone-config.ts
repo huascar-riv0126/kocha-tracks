@@ -22,6 +22,7 @@ export class ZoneConfig {
   readonly zone = input<Zone | null>(null);
   readonly center = input<LatLng | null>(null);
   readonly points = input<LatLng[]>([]);
+  readonly saving = input(false);
 
   readonly save = output<ZoneDraft>();
   readonly cancel = output<void>();
