@@ -14,6 +14,8 @@ import jakarta.persistence.Table;
 @Table(name = "users")
 public class User {
 
+    private static final String DEFAULT_ROLE = "USER";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -25,7 +27,7 @@ public class User {
     private String password;
 
     @Column(name = "role")
-    private String role = "USER";
+    private String role = DEFAULT_ROLE;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -55,12 +57,18 @@ public class User {
 
     @PrePersist
     protected void onCreate() {
+        if (this.role == null || this.role.isBlank()) {
+            this.role = DEFAULT_ROLE;
+        }
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
     }
 
     @PreUpdate
     protected void onUpdate() {
+        if (this.role == null || this.role.isBlank()) {
+            this.role = DEFAULT_ROLE;
+        }
         this.updatedAt = LocalDateTime.now();
     }
 
