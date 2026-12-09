@@ -14,7 +14,6 @@ import { ProfilePageComponent } from './user/profile-page/profile-page';
 import { ChangePassword } from './auth/change-password/change-password';
 import { NotificationsPage } from './notifications/notifications-page/notifications-page';
 import { InProgress } from './status/in-progress/in-progress';
-import { ForumPage } from './forum/forum-page/forum-page';
 import { ReportPage } from './event/report-page/report-page';
 
 export const routes: Routes = [
@@ -28,7 +27,6 @@ export const routes: Routes = [
   { path: 'perfil', component: ProfilePageComponent },
   { path: 'auth/cambiar-contrasena', component: ChangePassword },
   { path: 'notificaciones', component: NotificationsPage },
-  { path: 'forum', component: ForumPage },
   {
     path: 'evento/:eventId',
     resolve: { event: eventResolver },
