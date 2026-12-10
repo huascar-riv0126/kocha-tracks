@@ -1,5 +1,8 @@
+
 <section class="bg-page font-sans text-txt-primary">
   <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+
+    <!-- 1. Encabezado y compartir -->
     <header>
       <a
         routerLink="/map"
@@ -8,28 +11,72 @@
         <span aria-hidden="true">←</span>
         {{ 'eventHistoryPage.backToMap' | transloco }}
       </a>
-      <h1 class="text-3xl font-bold sm:text-4xl">{{ 'eventHistoryPage.title' | transloco }}</h1>
-      <p class="mt-3 max-w-3xl text-base text-txt-secondary">
-        {{ 'eventHistoryPage.description' | transloco }}
-      </p>
+
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold sm:text-4xl">
+            {{ 'eventHistoryPage.title' | transloco }}
+          </h1>
+
+          <p class="mt-3 max-w-3xl text-base text-txt-secondary">
+            {{ 'eventHistoryPage.description' | transloco }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          data-testid="history-share-button"
+          (click)="shareHistory()"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border-default bg-surface px-4 py-2 text-sm font-semibold text-link transition hover:bg-section-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary"
+        >
+          <svg
+            class="size-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4" />
+          </svg>
+
+          {{ 'eventHistoryPage.share' | transloco }}
+        </button>
+      </div>
     </header>
 
+    <!-- 2. Resumen del evento -->
     <app-history-event-card [event]="event()" />
 
+    <!-- 3. Fuentes y explicación -->
+    <div class="grid min-w-0 gap-6 lg:grid-cols-2">
+      <app-history-sources-card
+        [eventId]="event().id"
+        [sources]="sources()"
+      />
+      <app-history-help-card />
+    </div>
+
+    <!-- 4. Historial de cambios -->
     @if (errorKey(); as error) {
       <p
         role="alert"
         class="m-0 rounded-md border border-border-default bg-surface p-4 text-sm text-txt-secondary"
-        data-testid="history-page-error">
+        data-testid="history-page-error"
+      >
         {{ error | transloco }}
       </p>
     } @else {
-      <app-event-history [changes]="changes()" [loading]="loading()" />
+      <app-event-history
+        [changes]="changes()"
+        [loading]="loading()"
+      />
     }
 
-    <div class="grid min-w-0 gap-6 lg:grid-cols-2">
-      <app-history-sources-card [eventId]="event().id" [sources]="sources()" />
-      <app-history-help-card />
-    </div>
   </div>
 </section>
