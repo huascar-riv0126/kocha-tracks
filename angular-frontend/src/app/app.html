@@ -1,12 +1,12 @@
 
-@if (!isInProgress()) {
+@if (!isStandalonePage()) {
   <app-navbar></app-navbar>
 }
 
-<main [style.min-height]="isInProgress() ? null : '60vh'">
+<main [style.min-height]="isStandalonePage() ? null : '60vh'">
   <router-outlet></router-outlet>
 </main>
 
-@if (!isInProgress()) {
+@if (!isStandalonePage()) {
   <app-footer></app-footer>
 }
