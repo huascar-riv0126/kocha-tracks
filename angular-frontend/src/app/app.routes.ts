@@ -14,6 +14,7 @@ import { ProfilePageComponent } from './user/profile-page/profile-page';
 import { ChangePassword } from './auth/change-password/change-password';
 import { NotificationsPage } from './notifications/notifications-page/notifications-page';
 import { InProgress } from './status/in-progress/in-progress';
+import { Forbidden } from './status/forbidden/forbidden';
 import { ReportPage } from './event/report-page/report-page';
 
 export const routes: Routes = [
@@ -38,5 +39,6 @@ export const routes: Routes = [
   },
   { path: 'reportar', component: ReportPage },
   { path: 'en-construccion', component: InProgress },
+  { path: 'acceso-denegado', component: Forbidden },
   { path: '**', component: NotFound },
 ];
