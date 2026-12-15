@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { Button } from '../../../shared/button/button';
-import { GetStringsPipe } from '../../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
-  imports: [Button, GetStringsPipe],
+  imports: [Button, TranslocoPipe],
   selector: 'app-actions-card',
   templateUrl: './actions-card.html',
 })

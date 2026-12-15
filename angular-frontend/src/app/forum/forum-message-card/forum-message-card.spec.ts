@@ -2,10 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { ForumMessageCard } from './forum-message-card';
 import { ForumMessage } from './message-model';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { getTranslocoTestingModule, StringsServiceStub } from '@testutils/stubs';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
 import { TranslocoService } from '@jsverse/transloco';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const BASE: ForumMessage = {
   id: 1,
@@ -27,10 +26,11 @@ describe('ForumMessageCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ForumMessageCard, getTranslocoTestingModule()],
-      providers: [
-        { provide: StringsServiceStub, useClass: StringsServiceStub },
-        { provide: StringsService, useExisting: StringsServiceStub },
+      imports: [
+        ForumMessageCard,
+        getTranslocoTestingModule({
+          en: { 'forum.mock.message.1.body': 'Confirmed. The road is closed.' },
+        }),
       ],
     }).compileComponents();
   });
@@ -63,8 +63,7 @@ describe('ForumMessageCard', () => {
 
   it('should display translated text for a localized example message', () => {
     const bodyTranslationKey = 'forum.mock.message.1.body';
-    const strings = TestBed.inject(StringsServiceStub);
-    strings.dictionary.set({ [bodyTranslationKey]: 'Confirmed. The road is closed.' });
+    TestBed.inject(TranslocoService).setActiveLang('en');
     create({ bodyTranslationKey });
 
     const body = fixture.nativeElement.querySelector('[data-testid="message-body"]') as HTMLElement;

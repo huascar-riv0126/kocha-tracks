@@ -11,7 +11,7 @@
     "
     (click)="select(null)"
   >
-    {{ 'filter.all' | getStrings }}
+    {{ 'filter.all' | transloco }}
   </button>
   @for (option of options(); track option.value) {
     <button

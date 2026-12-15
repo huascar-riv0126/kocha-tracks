@@ -3,8 +3,7 @@ import { By } from '@angular/platform-browser';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SourcesDataFlow } from './sources-data-flow';
 import { DataFlowGrid } from './data-flow-grid/data-flow-grid';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('SourcesDataFlow', () => {
   let component: SourcesDataFlow;
@@ -12,8 +11,7 @@ describe('SourcesDataFlow', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SourcesDataFlow],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      imports: [SourcesDataFlow, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SourcesDataFlow);

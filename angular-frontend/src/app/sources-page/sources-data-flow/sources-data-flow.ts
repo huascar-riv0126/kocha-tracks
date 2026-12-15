@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { DataFlowGrid } from './data-flow-grid/data-flow-grid';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
-  imports: [DataFlowGrid, GetStringsPipe],
+  imports: [DataFlowGrid, TranslocoPipe],
   selector: 'app-sources-data-flow',
   templateUrl: './sources-data-flow.html',
 })

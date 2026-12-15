@@ -25,7 +25,7 @@
         type="button"
         (click)="onEdit($event)"
         class="border-0 bg-transparent p-1 cursor-pointer text-[var(--color-neutral-500)] hover:text-[var(--color-txt-primary)] transition-colors"
-        [attr.aria-label]="('zones.edit' | getStrings) + ': ' + zone().name"
+        [attr.aria-label]="('zones.edit' | transloco) + ': ' + zone().name"
         data-testid="zone-card-edit"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -36,7 +36,7 @@
         type="button"
         (click)="onDelete($event)"
         class="border-0 bg-transparent p-1 cursor-pointer text-[var(--color-status-danger-500)] hover:text-[var(--color-status-danger-600)] transition-colors"
-        [attr.aria-label]="('zones.delete' | getStrings) + ': ' + zone().name"
+        [attr.aria-label]="('zones.delete' | transloco) + ': ' + zone().name"
         data-testid="zone-card-delete"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -50,9 +50,9 @@
 
   <p class="m-0 text-[11px] text-[var(--color-txt-secondary)]" data-testid="zone-card-subtitle">
     @if (zone().type === 'radio') {
-      {{ 'zones.type.radio' | getStrings }} · {{ formattedRadius() }}
+      {{ 'zones.type.radio' | transloco }} · {{ formattedRadius() }}
     } @else {
-      {{ 'zones.type.custom' | getStrings }} · {{ 'zones.type.polygon' | getStrings }}
+      {{ 'zones.type.custom' | transloco }} · {{ 'zones.type.polygon' | transloco }}
     }
   </p>
 
@@ -69,11 +69,11 @@
       ></span>
       @if (hasEvents()) {
         <span class="text-[var(--color-status-danger-500)]">
-          {{ zone().activeEventsCount }} {{ 'zones.events.active' | getStrings }}
+          {{ zone().activeEventsCount }} {{ 'zones.events.active' | transloco }}
         </span>
       } @else {
         <span class="text-[var(--color-status-success-500)]">
-          {{ 'zones.events.none' | getStrings }}
+          {{ 'zones.events.none' | transloco }}
         </span>
       }
     </span>
@@ -82,7 +82,7 @@
         class="text-[10px] font-bold tracking-wide text-[var(--color-interactive-cta)]"
         data-testid="zone-card-editing"
       >
-        {{ 'zones.editing' | getStrings }}
+        {{ 'zones.editing' | transloco }}
       </span>
     }
   </div>

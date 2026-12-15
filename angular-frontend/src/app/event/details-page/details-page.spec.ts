@@ -1,14 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EventDetailsPage } from './details-page';
 import { EventMock } from '../event-mock.model';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
 import { DetailsCard } from './details-card/details-card';
 import { By } from '@angular/platform-browser';
 import { SeverityCard } from './severity-card/severity-card';
 import { ActionsCard } from './actions-card/actions-card';
 import { provideRouter } from '@angular/router';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const testEvent: EventMock = {
   id: 1,
@@ -29,8 +28,8 @@ describe('EventDetailsPage', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EventDetailsPage],
-      providers: [provideRouter([]), { provide: StringsService, useClass: StringsServiceStub }],
+      imports: [EventDetailsPage, getTranslocoTestingModule()],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EventDetailsPage);
@@ -54,15 +53,13 @@ describe('EventDetailsPage', () => {
   });
 
   it('should pass the event to the details card', () => {
-    const detailsCard = fixture.debugElement.query(By.directive(DetailsCard))
-      .componentInstance as DetailsCard;
+    const detailsCard = fixture.debugElement.query(By.directive(DetailsCard)).componentInstance as DetailsCard;
 
     expect(detailsCard.event()).toEqual(testEvent);
   });
 
   it('should pass the event severity to the severity card', () => {
-    const severityCard = fixture.debugElement.query(By.directive(SeverityCard))
-      .componentInstance as SeverityCard;
+    const severityCard = fixture.debugElement.query(By.directive(SeverityCard)).componentInstance as SeverityCard;
 
     expect(severityCard.severity()).toBe(testEvent.severity);
   });
@@ -75,5 +72,23 @@ describe('EventDetailsPage', () => {
     fixture.detectChanges();
 
     expect(link().getAttribute('href')).toBe('/evento/42/historial');
+  });
+
+  it('should show skeletons instead of the details while loading', () => {
+    fixture.componentRef.setInput('loading', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="details-page-skeleton"]')).toBeTruthy();
+    expect(fixture.debugElement.query(By.directive(DetailsCard))).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="details-page-error"]')).toBeNull();
+  });
+
+  it('should show the friendly error for the received error code', () => {
+    fixture.componentRef.setInput('errorCode', '429');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('common.error.429');
+    expect(fixture.nativeElement.textContent).not.toContain('common.error.500');
+    expect(fixture.debugElement.query(By.directive(DetailsCard))).toBeNull();
   });
 });

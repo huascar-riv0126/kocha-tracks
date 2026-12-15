@@ -2,36 +2,154 @@ import { ApplicationRef, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import {
-  TRANSLOCO_LOADER,
-  Translation,
-  TranslocoService,
-  provideTransloco,
-  provideTranslocoConfig,
-} from '@jsverse/transloco';
+import { Subject, of, throwError } from 'rxjs';
 import { routes } from '../../app.routes';
-import { getTranslocoTestingModule } from '@testutils/stubs';
-import { EventMockService } from '../event-mock';
+import {
+  EventHistoryServiceStub,
+  EventServiceStub,
+  SourcesServiceStub,
+  getTranslocoTestingModule,
+} from '@testutils/stubs';
+import { EventChange } from '../event-history/event-change.model';
+import { EventMock } from '../event-mock.model';
+import { EventHistoryService } from '../event-history-service';
+import { EventService } from '../event-service';
+import { SourcesService } from '../../sources-page/sources-service';
+import { Source } from '../../sources-page/source-model';
 import { EventHistoryPage } from './history-page';
 import es from '../../../../public/i18n/es.json';
 import en from '../../../../public/i18n/en.json';
 
+const events: EventMock[] = [
+  {
+    id: 1,
+    title: 'Bloqueo en Av. Blanco Galindo Km 3',
+    coordinates: [-17.4, -66.15],
+    state: 'activo',
+    severity: 'mid',
+    elapsedTime: 'hace 10 min',
+    type: 'Bloqueo',
+    location: 'Av. Blanco Galindo Km 3',
+    description: 'Tránsito interrumpido',
+    startDate: new Date('2026-10-01T12:30:00-04:00'),
+  },
+  {
+    id: 2,
+    title: 'Mantenimiento en Av. América',
+    coordinates: [-17.42, -66.16],
+    state: 'resuelto',
+    severity: 'low',
+    elapsedTime: 'hace 2 h',
+    type: 'Mantenimiento',
+    location: 'Av. América',
+    description: 'Trabajos finalizados',
+    startDate: new Date('2026-10-01T09:30:00-04:00'),
+  },
+];
+
+const changesByEvent: Readonly<Record<number, EventChange[]>> = {
+  1: [
+    {
+      id: 'history-1-0',
+      version: 1,
+      occurredAt: new Date('2026-10-01T12:30:00-04:00'),
+      type: 'started',
+      title: 'Evento creado',
+      field: 'inicio',
+      before: '',
+      after: '',
+      description: 'Se registró el evento',
+    },
+    {
+      id: 'history-1-1',
+      version: 2,
+      occurredAt: new Date('2026-10-01T14:30:00-04:00'),
+      type: 'updated',
+      title: 'Estado actualizado',
+      field: 'estado',
+      before: 'ACTIVO',
+      after: 'RESUELTO',
+      description: 'De ACTIVO a RESUELTO',
+    },
+  ],
+  2: [
+    {
+      id: 'history-2-0',
+      version: 1,
+      occurredAt: new Date('2026-10-01T09:30:00-04:00'),
+      type: 'started',
+      title: 'Evento creado',
+      field: 'inicio',
+      before: '',
+      after: '',
+      description: 'Se registró el evento',
+    },
+    {
+      id: 'history-2-1',
+      version: 2,
+      occurredAt: new Date('2026-10-01T14:30:00-04:00'),
+      type: 'finished',
+      title: 'Evento finalizado',
+      field: 'finalización',
+      before: 'ACTIVO',
+      after: 'RESUELTO',
+      description: 'De ACTIVO a RESUELTO',
+    },
+  ],
+};
+
+const sources: Source[] = [
+  { id: 5, name: 'Unitel', url: 'https://unitel.bo/', description: 'Noticias de Bolivia' },
+  {
+    id: 3,
+    name: 'Opinión',
+    url: 'https://www.opinion.com.bo/cochabamba/',
+    description: 'Noticias de Cochabamba',
+  },
+];
+
+function configureProviders(): {
+  eventService: EventServiceStub;
+  historyService: EventHistoryServiceStub;
+  sourcesService: SourcesServiceStub;
+} {
+  const eventService = new EventServiceStub();
+  eventService.getEventById.mockImplementation((id: number) => {
+    const event = events.find((candidate) => candidate.id === id);
+    return event
+      ? of(event)
+      : throwError(() => ({ status: 404, message: 'No encontramos la información que buscas.' }));
+  });
+
+  const historyService = new EventHistoryServiceStub();
+  historyService.getHistoryByEventId.mockImplementation((id: number) =>
+    of(changesByEvent[id] ?? []),
+  );
+
+  const sourcesService = new SourcesServiceStub();
+  sourcesService.getSources.mockReturnValue(of(sources));
+
+  TestBed.configureTestingModule({
+    imports: [getTranslocoTestingModule({ es, en })],
+    providers: [
+      provideRouter(routes, withComponentInputBinding()),
+      { provide: EventService, useValue: eventService },
+      { provide: EventHistoryService, useValue: historyService },
+      { provide: SourcesService, useValue: sourcesService },
+      { provide: PLATFORM_ID, useValue: 'server' },
+    ],
+  });
+
+  return { eventService, historyService, sourcesService };
+}
+
 describe('EventHistoryPage navigation', () => {
   let harness: RouterTestingHarness;
+  let historyService: EventHistoryServiceStub;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [getTranslocoTestingModule({ es, en })],
-      providers: [
-        provideRouter(routes, withComponentInputBinding()),
-        provideTranslocoConfig({
-          availableLangs: ['es', 'en'],
-          defaultLang: 'es',
-          reRenderOnLangChange: true,
-        }),
-        { provide: PLATFORM_ID, useValue: 'server' },
-      ],
-    }).compileComponents();
+    historyService = configureProviders().historyService;
+    await TestBed.compileComponents();
     harness = await RouterTestingHarness.create();
   });
 
@@ -42,9 +160,10 @@ describe('EventHistoryPage navigation', () => {
     expect(page.tagName.toLowerCase()).toBe('app-event-history-page');
     expect(page.textContent).toContain('Bloqueo en Av. Blanco Galindo Km 3');
     expect(page.querySelector('app-event-history')).toBeTruthy();
+    expect(historyService.getHistoryByEventId).toHaveBeenCalledWith(1);
   });
 
-  it('shows the event summary, related sources, help and example changes together', async () => {
+  it('shows the event summary, real sources and changes together', async () => {
     await harness.navigateByUrl('/evento/1/historial');
 
     const page = harness.routeNativeElement!;
@@ -52,10 +171,10 @@ describe('EventHistoryPage navigation', () => {
     expect(page.querySelector('app-history-event-card')).toBeTruthy();
     expect(page.querySelector('app-history-sources-card')).toBeTruthy();
     expect(page.querySelector('app-history-help-card')).toBeTruthy();
-    expect(page.textContent).toContain('Datos de ejemplo');
+    expect(page.textContent).not.toContain('Datos de ejemplo');
   });
 
-  it('lets the user reverse the example timeline chronologically', async () => {
+  it('lets the user reverse the timeline chronologically', async () => {
     await harness.navigateByUrl('/evento/1/historial');
     const page = harness.routeNativeElement!;
     const titles = () =>
@@ -63,16 +182,16 @@ describe('EventHistoryPage navigation', () => {
         row.textContent!.trim(),
       );
 
-    expect(titles()).toEqual(['Actualización de afectación', 'Publicación inicial']);
+    expect(titles()).toEqual(['Estado actualizado', 'Evento creado']);
 
     page.querySelector<HTMLButtonElement>('app-event-history button')!.click();
     await harness.fixture.whenStable();
 
-    expect(titles()).toEqual(['Publicación inicial', 'Actualización de afectación']);
+    expect(titles()).toEqual(['Evento creado', 'Estado actualizado']);
     expect(page.textContent).toContain('Más antiguos primero');
   });
 
-  it('updates the summary, changes and related newsrooms when the event id changes', async () => {
+  it('updates the summary and changes when the event id changes', async () => {
     await harness.navigateByUrl('/evento/1/historial');
     await harness.navigateByUrl('/evento/2/historial');
 
@@ -82,52 +201,48 @@ describe('EventHistoryPage navigation', () => {
     expect(page.querySelector('app-event-change-row h3')!.textContent).toContain(
       'Evento finalizado',
     );
-    const sources = page.querySelector('app-history-sources-card')!;
-    expect(sources.querySelector('a[href="https://unitel.bo/"]')).toBeTruthy();
-    expect(sources.querySelector('a[href="https://www.opinion.com.bo/cochabamba/"]')).toBeTruthy();
-    expect(sources.textContent).not.toContain('ATB');
-    expect(sources.querySelector('a[href="/evento/2/detalles"]')).toBeTruthy();
+    expect(historyService.getHistoryByEventId).toHaveBeenCalledWith(2);
   });
 
-  it('does not invent news links for a mock event with only local user reports', async () => {
+  it('renders only sources returned by the API', async () => {
     await harness.navigateByUrl('/evento/1/historial');
 
-    const sources = harness.routeNativeElement!.querySelector('app-history-sources-card')!;
-    expect(sources.querySelectorAll('a[target="_blank"]').length).toBe(0);
-    expect(sources.querySelector('a[href="/evento/1/detalles"]')).toBeTruthy();
+    const sourcesCard = harness.routeNativeElement!.querySelector('app-history-sources-card')!;
+    expect(sourcesCard.querySelector('a[href="https://unitel.bo/"]')).toBeTruthy();
+    expect(
+      sourcesCard.querySelector('a[href="https://www.opinion.com.bo/cochabamba/"]'),
+    ).toBeTruthy();
+    expect(sourcesCard.textContent).not.toContain('ATB');
+    expect(sourcesCard.querySelector('a[href="/evento/1/detalles"]')).toBeTruthy();
   });
 
-  it('shows the empty state for an existing event without example revisions', async () => {
-    const events = TestBed.inject(EventMockService);
-    events.addEvent({ ...events.getEvent(1)!, id: 99, title: 'Nuevo evento sin revisiones' });
-
-    await harness.navigateByUrl('/evento/99/historial');
+  it('shows the empty state for an existing event without revisions', async () => {
+    await harness.navigateByUrl('/evento/2/historial');
 
     const page = harness.routeNativeElement!;
-    expect(page.textContent).toContain('Nuevo evento sin revisiones');
-    expect(page.textContent).toContain('No hay cambios registrados.');
-    expect(page.querySelectorAll('app-event-change-row').length).toBe(0);
-    expect(page.querySelectorAll('app-history-sources-card a[target="_blank"]').length).toBe(0);
+    expect(page.textContent).toContain('Mantenimiento en Av. América');
+    expect(page.querySelectorAll('app-event-change-row').length).toBe(2);
+
+    historyService.getHistoryByEventId.mockReturnValueOnce(of([]));
+    await harness.navigateByUrl('/evento/1/historial');
+
+    expect(harness.routeNativeElement!.textContent).toContain('No hay cambios registrados.');
+    expect(harness.routeNativeElement!.querySelectorAll('app-event-change-row').length).toBe(0);
   });
 
-  it('translates page content and example revisions without losing the selected order', async () => {
+  it('keeps the selected order when the page is re-rendered', async () => {
     await harness.navigateByUrl('/evento/1/historial');
     const page = harness.routeNativeElement!;
     page.querySelector<HTMLButtonElement>('app-event-history button')!.click();
     await harness.fixture.whenStable();
+    harness.detectChanges();
 
-    TestBed.inject(TranslocoService).setActiveLang('en');
-    await harness.fixture.whenStable();
-
-    expect(page.querySelector('h1')!.textContent).toBe('Event history');
-    expect(page.textContent).toContain('Example data:');
-    expect(page.textContent).toContain('Oldest first');
+    expect(page.textContent).toContain('Más antiguos primero');
     expect(
       Array.from(page.querySelectorAll('app-event-change-row h3'), (row) =>
         row.textContent!.trim(),
       ),
-    ).toEqual(['Initial report', 'Impact update']);
-    expect(page.textContent).not.toContain('Publicación inicial');
+    ).toEqual(['Evento creado', 'Estado actualizado']);
   });
 
   it('opens history from event details and links back to the same event', async () => {
@@ -165,44 +280,40 @@ describe('EventHistoryPage navigation', () => {
   }
 });
 
-describe('EventHistoryPage asynchronous translations', () => {
-  it('keeps rendering pending until the initial dictionary and timeline are ready', async () => {
-    let resolveDictionary!: (dictionary: Translation) => void;
-    const dictionary = new Promise<Translation>((resolve) => {
-      resolveDictionary = resolve;
-    });
+describe('EventHistoryPage asynchronous API data', () => {
+  it('keeps rendering pending until the history and sources requests finish', async () => {
+    const pendingHistory = new Subject<EventChange[]>();
+    const pendingSources = new Subject<Source[]>();
+    const { historyService, sourcesService } = configureProviders();
+    historyService.getHistoryByEventId.mockReturnValueOnce(pendingHistory.asObservable());
+    sourcesService.getSources.mockReturnValueOnce(pendingSources.asObservable());
 
-    await TestBed.configureTestingModule({
-      imports: [EventHistoryPage],
-      providers: [
-        provideRouter([]),
-        provideTransloco({
-          config: { availableLangs: ['es', 'en'], defaultLang: 'es', prodMode: true },
-        }),
-        { provide: TRANSLOCO_LOADER, useValue: { getTranslation: () => dictionary } },
-        { provide: PLATFORM_ID, useValue: 'server' },
-      ],
-    }).compileComponents();
+    TestBed.configureTestingModule({
+      imports: [getTranslocoTestingModule({ es, en })],
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    });
+    await TestBed.compileComponents();
 
     const fixture = TestBed.createComponent(EventHistoryPage);
-    fixture.componentRef.setInput('event', TestBed.inject(EventMockService).getEvent(1)!);
+    fixture.componentRef.setInput('event', events[0]);
     fixture.detectChanges();
 
-    let stableWhileDictionaryIsLoading = false;
+    let stableWhileLoading = false;
     const stability = TestBed.inject(ApplicationRef).isStable.subscribe((stable) => {
-      stableWhileDictionaryIsLoading = stable;
+      stableWhileLoading = stable;
     });
-    // Let Angular finish scheduled rendering, while the external loader remains unresolved.
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
-    const prematurelyStable = stableWhileDictionaryIsLoading;
+    const prematurelyStable = stableWhileLoading;
 
-    resolveDictionary(es);
+    pendingHistory.next(changesByEvent[1]);
+    pendingHistory.complete();
+    pendingSources.next(sources);
+    pendingSources.complete();
     await fixture.whenStable();
     stability.unsubscribe();
 
     expect(prematurelyStable).toBe(false);
     expect(fixture.nativeElement.querySelector('h1').textContent).toBe('Historial del evento');
-    expect(fixture.nativeElement.textContent).toContain('Datos de ejemplo');
     expect(fixture.nativeElement.querySelectorAll('app-event-change-row').length).toBe(2);
   });
 });

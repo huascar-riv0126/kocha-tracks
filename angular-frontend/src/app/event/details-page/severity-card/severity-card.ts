@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { GetStringsPipe } from '../../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 export type Severity = 'low' | 'mid' | 'high';
 
@@ -10,7 +10,7 @@ const SEVERITY_CONFIG: Record<Severity, { percent: number; fill: string }> = {
 };
 
 @Component({
-  imports: [GetStringsPipe],
+  imports: [TranslocoPipe],
   selector: 'app-severity-card',
   templateUrl: './severity-card.html',
 })

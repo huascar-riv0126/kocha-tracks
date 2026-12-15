@@ -1,12 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EventMock } from '../../../../event/event-mock.model';
-import { GetStringsPipe } from '../../../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-report-card',
   standalone: true,
-  imports: [CommonModule, GetStringsPipe],
+  imports: [CommonModule, TranslocoPipe],
   templateUrl: './report-card.html',
   styleUrl: './report-card.css'
 })

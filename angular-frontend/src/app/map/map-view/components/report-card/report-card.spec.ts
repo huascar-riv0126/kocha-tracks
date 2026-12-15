@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ReportCardComponent } from './report-card';
-import { StringsService } from '../../../../core/strings/strings-service/strings-service';
-import { STRINGS_LOADER } from '../../../../core/strings/strings-token';
 import { EventMock } from '../../../../event/event-mock.model';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('ReportCardComponent', () => {
   let component: ReportCardComponent;
@@ -24,14 +23,7 @@ describe('ReportCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ReportCardComponent],
-      providers: [
-        StringsService,
-        {
-          provide: STRINGS_LOADER,
-          useValue: { load: () => Promise.resolve({}) },
-        },
-      ],
+      imports: [ReportCardComponent, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ReportCardComponent);

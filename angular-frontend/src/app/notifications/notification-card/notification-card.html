@@ -5,7 +5,7 @@
   class="relative flex cursor-pointer items-start gap-3 rounded-xl border border-border-default bg-surface p-4 transition-all duration-200 hover:border-neutral-300 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary-500"
   role="button"
   tabindex="0"
-  [attr.aria-label]="('notifications.card.open' | getStrings) + ': ' + notification().title"
+  [attr.aria-label]="('notifications.card.open' | transloco) + ': ' + notification().title"
   data-testid="notification-card"
 >
   <!-- Tipo: rojo = evento nuevo, amarillo = actualización, verde = finalización -->
@@ -48,7 +48,7 @@
       type="button"
       (click)="onMenuClick($event)"
       class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-txt-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary-500"
-      [attr.aria-label]="'notifications.card.menu' | getStrings"
+      [attr.aria-label]="'notifications.card.menu' | transloco"
       data-testid="notification-menu-button"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

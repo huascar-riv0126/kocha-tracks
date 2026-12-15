@@ -1,14 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrandComponent } from './brand';
 import { ActivatedRoute } from '@angular/router';
-import { Pipe, PipeTransform } from '@angular/core';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
-
-// Mock del pipe para aislar la prueba de las traducciones reales
-@Pipe({ name: 'getStrings', standalone: true })
-class MockGetStringsPipe implements PipeTransform {
-  transform(value: string): string { return 'Kocha Tracks'; }
-}
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 describe('BrandComponent', () => {
   let component: BrandComponent;
@@ -16,16 +9,9 @@ describe('BrandComponent', () => {
 
 beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BrandComponent],
-      providers: [
-        { provide: ActivatedRoute, useValue: {} } 
-      ]
-    })
-    .overrideComponent(BrandComponent, {
-      remove: { imports: [GetStringsPipe] },
-      add: { imports: [MockGetStringsPipe] }
-    })
-    .compileComponents();
+      imports: [BrandComponent, getTranslocoTestingModule({ es: { brand: 'Kocha Tracks' } })],
+      providers: [{ provide: ActivatedRoute, useValue: {} }],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(BrandComponent);
     component = fixture.componentInstance;
@@ -69,5 +55,20 @@ beforeEach(async () => {
     fixture.detectChanges();
     const divElement = fixture.nativeElement.querySelector('div.pointer-events-none');
     expect(divElement).toBeTruthy();
+  });
+
+  it('debería apuntar el enlace a la ruta de inicio "/" cuando isClickable es true', () => {
+    component.isClickable = true;
+    fixture.detectChanges();
+    const linkElement: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
+    expect(linkElement).toBeTruthy();
+    expect(linkElement.getAttribute('href')).toBe('/');
+  });
+
+  it('no debería renderizar ninguna etiqueta <a> cuando isClickable es false', () => {
+    component.isClickable = false;
+    fixture.detectChanges();
+    const linkElement = fixture.nativeElement.querySelector('a');
+    expect(linkElement).toBeNull();
   });
 });

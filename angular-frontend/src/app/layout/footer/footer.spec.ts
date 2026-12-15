@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Footer } from './footer';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
 import { getTranslocoTestingModule } from '../../testing/stubs';
 
 describe('Footer', () => {
@@ -13,7 +12,6 @@ describe('Footer', () => {
       imports: [Footer, getTranslocoTestingModule()],
       providers: [
         provideRouter([]),
-        { provide: StringsService, useValue: { get: (key: string) => key } },
       ],
     }).compileComponents();
 

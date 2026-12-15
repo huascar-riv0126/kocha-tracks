@@ -1,8 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslocoService } from '@jsverse/transloco';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ForumConversationCard } from '../forum-conversation-card/forum-conversation-card';
 import { ForumMessageCard } from '../forum-message-card/forum-message-card';
 import { ForumConversation } from '../forum-conversation-card/conversation-model';
@@ -72,16 +70,13 @@ const MOCK_MESSAGES: ForumMessage[] = [
 @Component({
   selector: 'app-forum-page',
   templateUrl: './forum-page.html',
-  imports: [GetStringsPipe, ForumConversationCard, ForumMessageCard],
+  imports: [TranslocoPipe, ForumConversationCard, ForumMessageCard],
 })
 export class ForumPage {
-  private readonly stringsService = inject(StringsService);
-  private readonly transloco = inject(TranslocoService, { optional: true });
-  readonly locale = this.transloco
-    ? toSignal(this.transloco.langChanges$, {
-        initialValue: this.transloco.getActiveLang() || 'es',
-      })
-    : signal('es');
+  private readonly transloco = inject(TranslocoService);
+  readonly locale = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang() || 'es',
+  });
 
   readonly conversations = signal<ForumConversation[]>(MOCK_CONVERSATIONS);
   readonly messages = signal<ForumMessage[]>(MOCK_MESSAGES);
@@ -91,14 +86,21 @@ export class ForumPage {
   readonly searchQuery = signal('');
 
   readonly filteredConversations = computed(() => {
-    this.stringsService.strings();
+    this.locale();
     const query = this.searchQuery().toLowerCase().trim();
     if (!query) return this.conversations();
     return this.conversations().filter(c =>
       c.title.toLowerCase().includes(query) ||
       (c.titleTranslationKey !== undefined &&
-        this.stringsService.get(c.titleTranslationKey).toLowerCase().includes(query)),
+        this.transloco.translate(c.titleTranslationKey).toLowerCase().includes(query)),
     );
+  });
+  readonly selectedConversationTitle = computed(() => {
+    this.locale();
+    const conversation = this.selectedConversation();
+    return conversation.titleTranslationKey
+      ? this.transloco.translate(conversation.titleTranslationKey)
+      : conversation.title;
   });
   readonly selectedConversationDate = computed(() =>
     formatForumDate(this.selectedConversation().createdAt, this.locale()),

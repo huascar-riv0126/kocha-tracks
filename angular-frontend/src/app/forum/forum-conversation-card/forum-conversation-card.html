@@ -4,10 +4,10 @@
   <!-- Badges: estado + severidad -->
   <div class="flex items-center gap-1.5" data-testid="badges">
     <span [class]="statusBadgeClass()" data-testid="status-badge">
-      {{ statusConfig().labelKey | getStrings }}
+      {{ statusConfig().labelKey | transloco }}
     </span>
     <span [class]="severityBadgeClass()" data-testid="severity-badge">
-      {{ 'forum.severity.label' | getStrings }}{{ severityConfig().labelKey | getStrings }}
+      {{ 'forum.severity.label' | transloco }}{{ severityConfig().labelKey | transloco }}
     </span>
   </div>
 
@@ -18,11 +18,7 @@
 
   <!-- Título -->
   <h3 class="text-sm font-bold leading-5 text-txt-primary line-clamp-2" data-testid="title">
-    @if (conversation().titleTranslationKey; as titleKey) {
-      {{ titleKey | getStrings }}
-    } @else {
-      {{ conversation().title }}
-    }
+    {{ title() }}
   </h3>
 
   <!-- Contador de comentarios -->
@@ -30,7 +26,7 @@
     <img src="icons/chat_bubble.svg" alt="" class="size-3.5" aria-hidden="true" />
     <span>
       {{ conversation().commentCount }}
-      {{ (conversation().commentCount === 1 ? 'forum.comments.singular' : 'forum.comments.plural') | getStrings }}
+      {{ (conversation().commentCount === 1 ? 'forum.comments.singular' : 'forum.comments.plural') | transloco }}
     </span>
   </div>
 </article>

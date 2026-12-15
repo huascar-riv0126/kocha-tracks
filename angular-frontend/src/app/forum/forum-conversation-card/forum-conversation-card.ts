@@ -1,7 +1,7 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ForumConversation, ForumSeverity, ForumStatus } from './conversation-model';
 import { formatRelativeTime } from '../forum-time';
 
@@ -23,17 +23,22 @@ const BADGE_BASE =
 @Component({
   selector: 'app-forum-conversation-card',
   templateUrl: './forum-conversation-card.html',
-  imports: [GetStringsPipe],
+  imports: [TranslocoPipe],
 })
 export class ForumConversationCard {
-  private readonly transloco = inject(TranslocoService, { optional: true });
+  private readonly transloco = inject(TranslocoService);
 
   conversation = input.required<ForumConversation>();
-  readonly locale = this.transloco
-    ? toSignal(this.transloco.langChanges$, {
-        initialValue: this.transloco.getActiveLang() || 'es',
-      })
-    : signal('es');
+  readonly locale = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang() || 'es',
+  });
+  readonly title = computed(() => {
+    this.locale();
+    const conversation = this.conversation();
+    return conversation.titleTranslationKey
+      ? this.transloco.translate(conversation.titleTranslationKey)
+      : conversation.title;
+  });
 
   readonly severityConfig = computed(() => SEVERITY_BADGE[this.conversation().severity]);
   readonly statusConfig   = computed(() => STATUS_BADGE[this.conversation().status]);

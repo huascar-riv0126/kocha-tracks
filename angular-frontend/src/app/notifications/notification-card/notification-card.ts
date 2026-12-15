@@ -1,12 +1,12 @@
 import { NgClass } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
-import { GetStringsPipe } from '../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { AppNotification, NOTIFICATION_TYPE_DOT_CLASS } from '../notification.model';
 
 @Component({
   selector: 'app-notification-card',
   standalone: true,
-  imports: [NgClass, GetStringsPipe],
+  imports: [NgClass, TranslocoPipe],
   templateUrl: './notification-card.html',
 })
 export class NotificationCard {

@@ -1,12 +1,12 @@
 import { Component, computed, input, output } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { GetStringsPipe } from '../../../core/strings/get-strings-pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Zone } from '../zone.model';
 
 @Component({
   selector: 'app-zone-card',
   standalone: true,
-  imports: [NgClass, GetStringsPipe],
+  imports: [NgClass, TranslocoPipe],
   templateUrl: './zone-card.html',
 })
 export class ZoneCard {

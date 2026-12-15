@@ -2,10 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { ForumConversationCard } from './forum-conversation-card';
 import { ForumConversation } from './conversation-model';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { getTranslocoTestingModule, StringsServiceStub } from '@testutils/stubs';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
 import { TranslocoService } from '@jsverse/transloco';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const BASE: ForumConversation = {
   id: 1,
@@ -27,10 +26,11 @@ describe('ForumConversationCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ForumConversationCard, getTranslocoTestingModule()],
-      providers: [
-        { provide: StringsServiceStub, useClass: StringsServiceStub },
-        { provide: StringsService, useExisting: StringsServiceStub },
+      imports: [
+        ForumConversationCard,
+        getTranslocoTestingModule({
+          en: { 'forum.mock.conversation.1.title': 'Road closure near the city center' },
+        }),
       ],
     }).compileComponents();
   });
@@ -50,8 +50,7 @@ describe('ForumConversationCard', () => {
 
   it('should display translated text for a localized example conversation', () => {
     const titleTranslationKey = 'forum.mock.conversation.1.title';
-    const strings = TestBed.inject(StringsServiceStub);
-    strings.dictionary.set({ [titleTranslationKey]: 'Road closure near the city center' });
+    TestBed.inject(TranslocoService).setActiveLang('en');
     create({ titleTranslationKey });
 
     const title = fixture.nativeElement.querySelector('[data-testid="title"]') as HTMLElement;

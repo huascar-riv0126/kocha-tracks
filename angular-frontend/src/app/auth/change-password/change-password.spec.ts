@@ -1,8 +1,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 import { ChangePassword } from './change-password';
 import { vi } from 'vitest';
 
@@ -35,14 +34,8 @@ describe('UH-46 Change Password', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ChangePassword],
-      providers: [
-        provideRouter([]),
-        {
-          provide: StringsService,
-          useClass: StringsServiceStub,
-        },
-      ],
+      imports: [ChangePassword, getTranslocoTestingModule()],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ChangePassword);

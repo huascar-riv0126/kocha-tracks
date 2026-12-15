@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LandingFeatures } from './landing-features';
-import { StringsService } from '../../core/strings/strings-service/strings-service';
 import { getTranslocoTestingModule } from '../../testing/stubs';
 
 describe('LandingFeatures', () => {
@@ -10,7 +9,6 @@ describe('LandingFeatures', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LandingFeatures, getTranslocoTestingModule()],
-      providers: [{ provide: StringsService, useValue: { get: (key: string) => key } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LandingFeatures);

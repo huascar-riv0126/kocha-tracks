@@ -45,9 +45,7 @@ const changes: readonly EventChange[] = Object.freeze([
 describe('EventHistory', () => {
   let fixture: ComponentFixture<EventHistory>;
   const titles = () =>
-    Array.from(fixture.nativeElement.querySelectorAll('h3'), (node: HTMLElement) =>
-      node.textContent!.trim(),
-    );
+    Array.from(fixture.nativeElement.querySelectorAll('h3'), (node: HTMLElement) => node.textContent!.trim());
   const button = (): HTMLButtonElement => fixture.nativeElement.querySelector('button');
 
   beforeEach(async () => {
@@ -106,6 +104,18 @@ describe('EventHistory', () => {
     expect(titles()).toEqual([]);
     expect(fixture.nativeElement.textContent).toContain('0 registros');
     expect(fixture.nativeElement.textContent).toContain('No hay cambios registrados.');
+    expect(fixture.nativeElement.querySelector('[data-testid="event-history-empty"]')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).not.toContain('No hay fuentes vinculadas');
+  });
+
+  it('muestra skeletons y oculta el estado vacío mientras carga', async () => {
+    fixture.componentRef.setInput('changes', []);
+    fixture.componentRef.setInput('loading', true);
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="event-history-skeleton"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="event-history-empty"]')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('No hay cambios registrados.');
   });
 
   it('traduce los textos y fechas al cambiar el idioma sin perder el orden', async () => {
@@ -116,9 +126,8 @@ describe('EventHistory', () => {
     expect(fixture.nativeElement.textContent).toContain('Changes over time');
     expect(fixture.nativeElement.textContent).toContain('3 records');
     expect(
-      Array.from(
-        fixture.nativeElement.querySelectorAll('time span:first-child'),
-        (node: HTMLElement) => node.textContent!.trim(),
+      Array.from(fixture.nativeElement.querySelectorAll('time span:first-child'), (node: HTMLElement) =>
+        node.textContent!.trim(),
       ),
     ).toEqual(['15 Mar 2025', '15 Mar 2025', '15 Mar 2025']);
     expect(fixture.nativeElement.textContent).toContain('Version 1');

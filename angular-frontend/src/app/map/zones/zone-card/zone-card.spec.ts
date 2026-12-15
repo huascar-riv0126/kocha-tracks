@@ -1,10 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
-import { StringsService } from '../../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
 import { ZoneCard } from './zone-card';
 import { Zone } from '../zone.model';
+import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const radioZone: Zone = {
   id: 1,
@@ -35,8 +34,7 @@ describe('ZoneCard', () => {
 
   async function setup(zone: Zone, selected = false, editing = false) {
     await TestBed.configureTestingModule({
-      imports: [ZoneCard],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      imports: [ZoneCard, getTranslocoTestingModule()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ZoneCard);

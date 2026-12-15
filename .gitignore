@@ -74,3 +74,6 @@ HELP.md
 .env.*.local
 !.env.example
 !**/.env.example
+
+### Agent Skills
+.agents/
