@@ -61,6 +61,16 @@ describe('ForumMessageCard', () => {
       .toBe('La inundación sigue obstruyendo ambos carriles.');
   });
 
+  it('should display translated text for a localized example message', () => {
+    const bodyTranslationKey = 'forum.mock.message.1.body';
+    const strings = TestBed.inject(StringsServiceStub);
+    strings.dictionary.set({ [bodyTranslationKey]: 'Confirmed. The road is closed.' });
+    create({ bodyTranslationKey });
+
+    const body = fixture.nativeElement.querySelector('[data-testid="message-body"]') as HTMLElement;
+    expect(body.textContent?.trim()).toBe('Confirmed. The road is closed.');
+  });
+
   it('debería mostrar el contador de ciudadanos que coinciden', () => {
     create({ agreeCount: 42 });
     const el: HTMLElement = fixture.nativeElement;

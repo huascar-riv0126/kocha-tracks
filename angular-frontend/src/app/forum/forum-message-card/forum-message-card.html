@@ -46,7 +46,11 @@
 
   <!-- Cuerpo del mensaje -->
   <p class="text-sm leading-relaxed text-txt-primary" data-testid="message-body">
-    {{ message().body }}
+    @if (message().bodyTranslationKey; as bodyKey) {
+      {{ bodyKey | getStrings }}
+    } @else {
+      {{ message().body }}
+    }
   </p>
 
   <!-- Acciones: botones deshabilitados + contador de coincidencias -->

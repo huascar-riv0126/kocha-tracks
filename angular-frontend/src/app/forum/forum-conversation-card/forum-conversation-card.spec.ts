@@ -48,6 +48,16 @@ describe('ForumConversationCard', () => {
     expect(el.querySelector('[data-testid="title"]')?.textContent?.trim()).toBe('Corte Av. Heroínas');
   });
 
+  it('should display translated text for a localized example conversation', () => {
+    const titleTranslationKey = 'forum.mock.conversation.1.title';
+    const strings = TestBed.inject(StringsServiceStub);
+    strings.dictionary.set({ [titleTranslationKey]: 'Road closure near the city center' });
+    create({ titleTranslationKey });
+
+    const title = fixture.nativeElement.querySelector('[data-testid="title"]') as HTMLElement;
+    expect(title.textContent?.trim()).toBe('Road closure near the city center');
+  });
+
   it('should display the comment count', () => {
     create({ commentCount: 42 });
     const el: HTMLElement = fixture.nativeElement;

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ForumPage } from './forum-page';
 import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
+import { getTranslocoTestingModule, StringsServiceStub } from '@testutils/stubs';
 
 describe('ForumPage', () => {
   let fixture: ComponentFixture<ForumPage>;
@@ -9,8 +9,11 @@ describe('ForumPage', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ForumPage],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      imports: [ForumPage, getTranslocoTestingModule()],
+      providers: [
+        { provide: StringsServiceStub, useClass: StringsServiceStub },
+        { provide: StringsService, useExisting: StringsServiceStub },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ForumPage);
@@ -46,6 +49,37 @@ describe('ForumPage', () => {
     expect(items.length).toBe(3);
   });
 
+  it('should update example conversation and message copy when translations change', () => {
+    const strings = TestBed.inject(StringsServiceStub);
+    strings.dictionary.set({
+      'forum.mock.conversation.1.title': 'Road blockade downtown',
+      'forum.mock.message.1.body': 'The road is closed to traffic.',
+    });
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="title"]')?.textContent?.trim(),
+    ).toBe('Road blockade downtown');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="detail-title"]')?.textContent?.trim(),
+    ).toBe('Road blockade downtown');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="message-body"]')?.textContent?.trim(),
+    ).toBe('The road is closed to traffic.');
+  });
+
+  it('should search conversations using the translated title', () => {
+    const strings = TestBed.inject(StringsServiceStub);
+    strings.dictionary.set({
+      'forum.mock.conversation.1.title': 'Road blockade downtown',
+    });
+    component.searchQuery.set('downtown');
+    fixture.detectChanges();
+
+    const items = fixture.nativeElement.querySelectorAll('[data-testid="conversation-item"]');
+    expect(items.length).toBe(1);
+  });
+
   it('should select a conversation when clicking an item', () => {
     const items = fixture.nativeElement.querySelectorAll('[data-testid="conversation-item"]') as NodeListOf<HTMLElement>;
     items[1].click();
@@ -77,6 +111,12 @@ describe('ForumPage', () => {
   // — Panel de detalle —————————————————————————————————————————
 
   it('should render the detail header with selected conversation title', () => {
+    const strings = TestBed.inject(StringsServiceStub);
+    strings.dictionary.set({
+      'forum.mock.conversation.1.title': component.selectedConversation().title,
+    });
+    fixture.detectChanges();
+
     const title = fixture.nativeElement.querySelector('[data-testid="detail-title"]') as HTMLElement;
     expect(title.textContent?.trim()).toBe(component.selectedConversation().title);
   });

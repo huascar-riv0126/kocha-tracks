@@ -69,17 +69,22 @@
 
       <!-- Título de la conversación -->
       <h2 class="text-lg font-bold leading-snug text-txt-primary" data-testid="detail-title">
-        {{ selectedConversation().title }}
+        @if (selectedConversation().titleTranslationKey; as titleKey) {
+          {{ titleKey | getStrings }}
+        } @else {
+          {{ selectedConversation().title }}
+        }
       </h2>
 
       <!-- Metadatos: comentarios + fecha -->
       <div class="flex items-center gap-4 text-xs text-txt-secondary">
         <span class="flex items-center gap-1" data-testid="detail-comments">
           <img src="icons/chat_bubble.svg" alt="" class="size-3.5" aria-hidden="true" />
-          {{ selectedConversation().commentCount }} {{ 'forum.comments.count' | getStrings }}
+          {{ selectedConversation().commentCount }}
+          {{ (selectedConversation().commentCount === 1 ? 'forum.comments.singular' : 'forum.comments.plural') | getStrings }}
         </span>
         <span data-testid="detail-created">
-          {{ 'forum.detail.created' | getStrings }} {{ selectedConversation().createdAt | date:'dd/MM/yyyy HH:mm' }}
+          {{ 'forum.detail.created' | getStrings }} {{ selectedConversationDate() }}
         </span>
       </div>
     </header>
