@@ -3,8 +3,9 @@ import { vi } from 'vitest';
 import { ForumConversationCard } from './forum-conversation-card';
 import { ForumConversation } from './conversation-model';
 import { StringsService } from '../../core/strings/strings-service/strings-service';
-import { StringsServiceStub } from '@testutils/stubs';
+import { getTranslocoTestingModule, StringsServiceStub } from '@testutils/stubs';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
+import { TranslocoService } from '@jsverse/transloco';
 
 const BASE: ForumConversation = {
   id: 1,
@@ -26,8 +27,11 @@ describe('ForumConversationCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ForumConversationCard],
-      providers: [{ provide: StringsService, useClass: StringsServiceStub }],
+      imports: [ForumConversationCard, getTranslocoTestingModule()],
+      providers: [
+        { provide: StringsServiceStub, useClass: StringsServiceStub },
+        { provide: StringsService, useExisting: StringsServiceStub },
+      ],
     }).compileComponents();
   });
 
@@ -98,13 +102,13 @@ describe('ForumConversationCard', () => {
 
   // ── Tiempo relativo ───────────────────────────────────────────────────────
 
-  it('should show "Hace X min" when less than 60 minutes have passed', () => {
+  it('should show localized relative time when less than 60 minutes have passed', () => {
     vi.useFakeTimers();
     const createdAt = new Date('2026-11-16T10:00:00');
     vi.setSystemTime(new Date('2026-11-16T10:05:00')); // 5 min después
     create({ createdAt });
     const timeEl = fixture.nativeElement.querySelector('[data-testid="time-ago"]') as HTMLElement;
-    expect(timeEl.textContent?.trim()).toBe('Hace 5 min');
+    expect(timeEl.textContent?.trim()).toBe('hace 5 minutos');
   });
 
   it('should show "Hace X h" when 60+ minutes have passed but it is the same day', () => {
@@ -113,7 +117,7 @@ describe('ForumConversationCard', () => {
     vi.setSystemTime(new Date('2026-11-16T10:30:00')); // 2.5 h después, mismo día
     create({ createdAt });
     const timeEl = fixture.nativeElement.querySelector('[data-testid="time-ago"]') as HTMLElement;
-    expect(timeEl.textContent?.trim()).toBe('Hace 2 h');
+    expect(timeEl.textContent?.trim()).toBe('hace 2 horas');
   });
 
   it('should show "Hace X d" when the day changes', () => {
@@ -122,6 +126,19 @@ describe('ForumConversationCard', () => {
     vi.setSystemTime(new Date('2026-11-16T10:00:00')); // 1 día después
     create({ createdAt });
     const timeEl = fixture.nativeElement.querySelector('[data-testid="time-ago"]') as HTMLElement;
-    expect(timeEl.textContent?.trim()).toBe('Hace 1 d');
+    expect(timeEl.textContent?.trim()).toBe('hace 1 día');
+  });
+
+  it('should update relative time when the active language changes', () => {
+    vi.useFakeTimers();
+    const createdAt = new Date('2026-11-16T10:00:00');
+    vi.setSystemTime(new Date('2026-11-16T10:05:00'));
+    create({ createdAt });
+
+    TestBed.inject(TranslocoService).setActiveLang('en');
+    fixture.detectChanges();
+
+    const timeEl = fixture.nativeElement.querySelector('[data-testid="time-ago"]') as HTMLElement;
+    expect(timeEl.textContent?.trim()).toBe('5 minutes ago');
   });
 });
