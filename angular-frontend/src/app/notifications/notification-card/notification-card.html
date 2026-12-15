@@ -18,6 +18,12 @@
   ></span>
 
   <div class="min-w-0 flex-1">
+    @if (notification().eventId) {
+      <span class="mb-1 inline-flex rounded-full bg-brand-primary-50 px-2 py-0.5 text-[10px] font-semibold text-brand-primary-700" data-testid="notification-zone-badge">
+        {{ 'notifications.zone.badge' | transloco }}:
+        {{ notification().zoneNames?.join(', ') || notification().zoneName || ('notifications.zone.unknown' | transloco) }}
+      </span>
+    }
     <h3
       class="m-0 truncate text-sm font-bold text-txt-primary"
       [title]="notification().title"

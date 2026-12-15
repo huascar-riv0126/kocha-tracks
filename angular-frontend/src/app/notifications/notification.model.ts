@@ -8,6 +8,7 @@ export interface AppNotification {
   read: boolean;
   createdAt?: Date;
   zoneName?: string;
+  zoneNames?: string[];
   eventId?: number;
 }
 

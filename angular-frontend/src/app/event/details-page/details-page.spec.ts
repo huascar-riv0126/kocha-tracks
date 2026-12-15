@@ -65,7 +65,7 @@ describe('EventDetailsPage', () => {
   });
 
   it('links to the history of the current event and updates its destination with the input', () => {
-    const link = (): HTMLAnchorElement => fixture.nativeElement.querySelector('a');
+    const link = (): HTMLAnchorElement => fixture.nativeElement.querySelector('[data-testid="event-history-link"]');
     expect(link().getAttribute('href')).toBe('/evento/1/historial');
 
     fixture.componentRef.setInput('event', { ...testEvent, id: 42 });

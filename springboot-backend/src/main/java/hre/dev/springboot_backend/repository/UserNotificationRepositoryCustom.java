@@ -13,5 +13,8 @@ public interface UserNotificationRepositoryCustom {
      * @return List of unique user IDs
      */
     List<Long> findUserIdsWithActiveZonesContainingPoint(Point point);
+
+    /** Finds the active zones belonging to a user that contain the given event point. */
+    List<String> findZoneNamesByUserIdAndPoint(Long userId, Point point);
 }
 

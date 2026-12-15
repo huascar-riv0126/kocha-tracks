@@ -64,6 +64,7 @@ class UserNotificationServiceTest {
         event = new Event();
         ReflectionTestUtils.setField(event, "id", 10L);
         event.setName("Bloqueo Puente Quillacollo");
+        event.setLocation("Puente Quillacollo");
         event.setPoint(cochabambaCenter);
 
         eventHistory = new EventHistory(event, "NEW", "Nuevo reporte de bloqueo");
@@ -81,12 +82,19 @@ class UserNotificationServiceTest {
 
         UserNotification un = new UserNotification(user, notification);
         when(repository.findAllByUserId(1L)).thenReturn(List.of(un));
+        when(repository.findZoneNamesByUserIdAndPoint(1L, cochabambaCenter))
+                .thenReturn(List.of("Hogar de mis padres", "Trabajo"));
 
         List<UserNotificationResponseDTO> result = service.getAllByUserId(1L);
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).notificationId()).isEqualTo(20L);
+        assertThat(result.get(0).eventId()).isEqualTo(10L);
+        assertThat(result.get(0).location()).isEqualTo("Puente Quillacollo");
+        assertThat(result.get(0).point().getLat()).isEqualTo(-17.3895);
+        assertThat(result.get(0).point().getLong()).isEqualTo(-66.1568);
         assertThat(result.get(0).change()).isEqualTo("NEW");
+        assertThat(result.get(0).zoneNames()).containsExactly("Hogar de mis padres", "Trabajo");
         verify(repository).findAllByUserId(1L);
     }
 
@@ -130,7 +138,7 @@ class UserNotificationServiceTest {
     @DisplayName("createNotificationsForNotification() creates and saves UserNotifications for matching active zones")
     void testCreateNotificationsForNotification_success() {
         when(repository.findUserIdsWithActiveZonesContainingPoint(cochabambaCenter))
-                .thenReturn(List.of(100L, 200L));
+                .thenReturn(List.of(100L, 100L, 200L));
 
         User user1 = new User("u1", "p", "USER");
         user1.setId(100L);

@@ -1,4 +1,5 @@
 import { NgClass } from '@angular/common';
+import { Router } from '@angular/router';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { apiErrorKey, asApiError, ApiError } from '../../core/api/api-error.model';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -40,6 +41,7 @@ const DEFAULT_USER_ID = 1;
 })
 export class NotificationsPage {
   private readonly notificationService = inject(NotificationService);
+  private readonly router = inject(Router);
 
   readonly notificationList = viewChild.required(NotificationList);
 
@@ -81,20 +83,10 @@ export class NotificationsPage {
   }
 
   onCardClick(notification: AppNotification): void {
-    if (notification.read || this.mutating()) return;
-
-    this.mutating.set(true);
-    this.requestError.set(null);
-    this.notificationService.markAsRead(this.userId(), Number(notification.id)).subscribe({
-      next: () => {
-        this.markLocally(notification.id);
-        this.mutating.set(false);
-      },
-      error: (error: unknown) => {
-        this.mutating.set(false);
-        this.requestError.set(asApiError(error));
-      },
-    });
+    if (!notification.read) this.markAsRead(notification);
+    if (notification.eventId) {
+      void this.router.navigate(['/evento', notification.eventId, 'detalles']);
+    }
   }
 
   markAllAsRead(): void {
@@ -133,6 +125,19 @@ export class NotificationsPage {
     this.notifications.update((items) =>
       items.map((item) => (item.id === id ? { ...item, read: true } : item)),
     );
+  }
+
+  private markAsRead(notification: AppNotification): void {
+    this.requestError.set(null);
+    this.markLocally(notification.id);
+    this.notificationService.markAsRead(this.userId(), Number(notification.id)).subscribe({
+      error: (error: unknown) => {
+        this.notifications.update((items) =>
+          items.map((item) => (item.id === notification.id ? { ...item, read: false } : item)),
+        );
+        this.requestError.set(asApiError(error));
+      },
+    });
   }
 
   private userId(): number {

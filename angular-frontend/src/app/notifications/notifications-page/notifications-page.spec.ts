@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -76,6 +77,7 @@ describe('NotificationsPage', () => {
   let component: NotificationsPage;
   let fixture: ComponentFixture<NotificationsPage>;
   let notificationService: NotificationServiceStub;
+  const router = { navigate: vi.fn().mockResolvedValue(true) };
 
   async function setup() {
     notificationService = new NotificationServiceStub();
@@ -85,6 +87,7 @@ describe('NotificationsPage', () => {
       imports: [NotificationsPage, getTranslocoTestingModule()],
       providers: [
         { provide: NotificationService, useValue: notificationService },
+        { provide: Router, useValue: router },
       ],
     }).compileComponents();
 
@@ -201,6 +204,19 @@ describe('NotificationsPage', () => {
     expect(notificationService.markAsRead).toHaveBeenCalledWith(1, 1);
     expect(component.notifications()[0].read).toBe(true);
     expect(component.unreadCount()).toBe(3);
+  });
+
+  it('marks a zone notification read and navigates to its event details', () => {
+    component.notifications.update((items) =>
+      items.map((item, index) => (index === 0 ? { ...item, eventId: 42 } : item)),
+    );
+    fixture.detectChanges();
+
+    cardElements()[0].click();
+
+    expect(notificationService.markAsRead).toHaveBeenCalledWith(1, 1);
+    expect(router.navigate).toHaveBeenCalledWith(['/evento', 42, 'detalles']);
+    expect(component.notifications()[0].read).toBe(true);
   });
 
   it('should mark every notification as read through the API and disable the bulk action', () => {

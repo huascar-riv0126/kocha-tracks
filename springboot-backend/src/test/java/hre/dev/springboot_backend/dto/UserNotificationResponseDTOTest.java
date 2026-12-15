@@ -13,6 +13,7 @@ import hre.dev.springboot_backend.model.EventHistory;
 import hre.dev.springboot_backend.model.Notification;
 import hre.dev.springboot_backend.model.User;
 import hre.dev.springboot_backend.model.UserNotification;
+import hre.dev.springboot_backend.util.GeometryUtil;
 
 class UserNotificationResponseDTOTest {
 
@@ -24,6 +25,8 @@ class UserNotificationResponseDTOTest {
 
         Event event = new Event();
         event.setId(100L);
+        event.setLocation("Plaza Colón");
+        event.setPoint(GeometryUtil.toPoint(new hre.dev.springboot_backend.dto.PointDTO(-17.3895, -66.1568)));
 
         EventHistory eh = new EventHistory(event, "SEVERITY_UPDATE", "Nivel de alerta elevado a ALTO");
         ReflectionTestUtils.setField(eh, "createdAt", ehCreatedAt);
@@ -41,6 +44,10 @@ class UserNotificationResponseDTOTest {
         UserNotificationResponseDTO dto = UserNotificationResponseDTO.mapToDTO(userNotification);
 
         assertThat(dto.notificationId()).isEqualTo(50L);
+        assertThat(dto.eventId()).isEqualTo(100L);
+        assertThat(dto.location()).isEqualTo("Plaza Colón");
+        assertThat(dto.point().getLat()).isEqualTo(-17.3895);
+        assertThat(dto.point().getLong()).isEqualTo(-66.1568);
         assertThat(dto.change()).isEqualTo("SEVERITY_UPDATE");
         assertThat(dto.content()).isEqualTo("Nivel de alerta elevado a ALTO");
         assertThat(dto.read()).isTrue();
@@ -55,6 +62,7 @@ class UserNotificationResponseDTOTest {
 
         Event event = new Event();
         event.setId(101L);
+        event.setLocation("Av. América");
 
         EventHistory eh = new EventHistory(event, "NEW_EVENT", "Incendio reportado");
         ReflectionTestUtils.setField(eh, "createdAt", ehCreatedAt);
@@ -67,6 +75,9 @@ class UserNotificationResponseDTOTest {
         UserNotificationResponseDTO dto = UserNotificationResponseDTO.mapToDTO(userNotification);
 
         assertThat(dto.notificationId()).isEqualTo(51L);
+        assertThat(dto.eventId()).isEqualTo(101L);
+        assertThat(dto.location()).isEqualTo("Av. América");
+        assertThat(dto.point()).isNull();
         assertThat(dto.change()).isEqualTo("NEW_EVENT");
         assertThat(dto.content()).isEqualTo("Incendio reportado");
         assertThat(dto.read()).isFalse();

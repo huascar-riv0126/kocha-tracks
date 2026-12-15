@@ -4,30 +4,36 @@ import { Navbar } from './navbar';
 import { getTranslocoTestingModule } from '@testutils/stubs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { currentUser, UserService } from '../../user/user-service';
+import { NotificationService } from '../../notifications/notification-service';
+import { of } from 'rxjs';
 
 
 describe('Navbar', () => {
   let component: Navbar;
   let fixture: ComponentFixture<Navbar>;
   let userServiceMock: { logout: ReturnType<typeof vi.fn> };
+  let notificationServiceMock: { getByUserId: ReturnType<typeof vi.fn> };
+
+  afterEach(() => {
+    currentUser.set(null);
+  });
 
   beforeEach(async () => {
     currentUser.set(null);
     userServiceMock = { logout: vi.fn() };
+    notificationServiceMock = { getByUserId: vi.fn().mockReturnValue(of([])) };
     await TestBed.configureTestingModule({
       imports: [Navbar, getTranslocoTestingModule()],
       providers: [
         provideRouter([]),
         { provide: UserService, useValue: userServiceMock },
+        { provide: NotificationService, useValue: notificationServiceMock },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Navbar);
     component = fixture.componentInstance;
     await fixture.whenStable();
-    afterEach(() => {
-    currentUser.set(null);
-    });
   });
 
   it('should create', () => {
@@ -67,8 +73,27 @@ describe('Navbar', () => {
     fixture.detectChanges();
 
     const authContainer: HTMLElement = fixture.nativeElement.querySelector('.navbar-auth');
-    expect(authContainer.textContent).toContain('navbar.greeting');    expect(authContainer.textContent).toContain('navbar.logout');
+    expect(authContainer.textContent).toContain('navbar.greeting');
+    expect(fixture.nativeElement.querySelector('[data-testid="navbar-logout"]')?.getAttribute('aria-label')).toBe('navbar.logout');
     expect(authContainer.textContent).not.toContain('navbar.sign.in');
+    expect(fixture.nativeElement.querySelector('[data-testid="navbar-notifications"]')).toBeTruthy();
+  });
+
+  it('shows the unread notification count on the bell', async () => {
+    notificationServiceMock.getByUserId.mockReturnValue(
+      of([
+        { id: '1', read: false },
+        { id: '2', read: false },
+        { id: '3', read: true },
+      ]),
+    );
+    currentUser.set({ id: 8, username: 'EduardoQA', role: 'USER' });
+    component.ngDoCheck();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(notificationServiceMock.getByUserId).toHaveBeenCalledWith(8);
+    expect(fixture.nativeElement.querySelector('[data-testid="navbar-unread-badge"]')?.textContent?.trim()).toBe('2');
   });
 
   it('calls userService.logout when clicking the logout button', () => {

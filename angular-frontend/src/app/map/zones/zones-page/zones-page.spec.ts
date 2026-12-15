@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { EMPTY, of, throwError } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ZonesPage } from './zones-page';
 import { ZonesList } from '../zones-list/zones-list';
@@ -114,6 +114,7 @@ describe('ZonesPage', () => {
       imports: [ZonesPage, getTranslocoTestingModule()],
       providers: [
         { provide: Router, useValue: { navigate: vi.fn() } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: EMPTY } },
         { provide: ZonesService, useValue: service },
       ],
     }).compileComponents();

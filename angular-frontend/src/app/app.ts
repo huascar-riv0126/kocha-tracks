@@ -1,5 +1,5 @@
 
-import { Component, inject, signal } from '@angular/core';
+import { afterNextRender, Component, inject, signal } from '@angular/core';
 import {
   NavigationEnd,
   Router,
@@ -10,6 +10,7 @@ import { filter } from 'rxjs';
 
 import { Navbar } from './layout/navbar/navbar';
 import { Footer } from './layout/footer/footer';
+import { restoreCurrentUser, setCurrentUser } from './user/user-service';
 
 @Component({
   selector: 'app-root',
@@ -28,6 +29,13 @@ export class App {
   );
 
   constructor() {
+    // Restore after client hydration to keep SSR/client HTML stable.
+    // Restoring earlier (during hydration) can cause a DOM mismatch and drop the session UI.
+    afterNextRender(() => {
+      const user = restoreCurrentUser();
+      if (user) setCurrentUser(user);
+    });
+
     this.router.events
       .pipe(
         filter(

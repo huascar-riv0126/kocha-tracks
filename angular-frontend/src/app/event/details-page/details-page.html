@@ -25,7 +25,16 @@
     <div class="flex min-w-0 flex-1 flex-col gap-6">
       <app-severity-card [severity]="event()!.severity" />
       <a
+        [routerLink]="['/map']"
+        [queryParams]="{ eventId: event().id }"
+        class="inline-flex items-center justify-center rounded-md border border-border-default bg-surface px-4 py-3 text-sm font-semibold text-link hover:bg-section-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary"
+        data-testid="event-open-map"
+      >
+        {{ 'notifications.actions.open_map' | transloco }}
+      </a>
+      <a
         [routerLink]="['/evento', event().id, 'historial']"
+        data-testid="event-history-link"
         class="inline-flex items-center justify-center rounded-md border border-border-default bg-surface px-4 py-3 text-sm font-semibold text-link hover:bg-section-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary"
       >
         {{ 'eventHistoryPage.openHistory' | transloco }}

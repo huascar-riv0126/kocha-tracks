@@ -10,6 +10,8 @@ import {
   USERS_API_URL,
   UserResponse,
   UserService,
+  restoreCurrentUser,
+  setCurrentUser,
 } from './user-service';
 
 describe('UH-37 UserService', () => {
@@ -35,6 +37,8 @@ describe('UH-37 UserService', () => {
     service = TestBed.inject(UserService);
     httpMock = TestBed.inject(HttpTestingController);
     currentUser.set(null);
+    window.localStorage.clear();
+    window.sessionStorage.clear();
   });
 
   afterEach(() => {
@@ -116,11 +120,19 @@ describe('UH-37 UserService', () => {
   });
 
   it('clears the current user on logout', () => {
-    currentUser.set(mockResponse);
+    setCurrentUser(mockResponse);
 
     service.logout();
 
     expect(currentUser()).toBeNull();
+    expect(window.localStorage.getItem('kocha-tracks.current-user')).toBeNull();
+  });
+
+  it('persists the logged-in user for refreshes and direct route loads', () => {
+    setCurrentUser(mockResponse);
+
+    expect(JSON.parse(window.localStorage.getItem('kocha-tracks.current-user') ?? 'null')).toEqual(mockResponse);
+    expect(restoreCurrentUser()).toEqual(mockResponse);
   });
 
   it('maps a 404 to a friendly ApiError', async () => {

@@ -347,5 +347,13 @@
   "map.popup.sources": "Fuentes:",
   "map.popup.currentState": "Estado actual:",
   "zones.page.ariaLabel": "Zonas de interés",
-  "zones.sidebar.ariaLabel": "Mis zonas de interés"
+  "zones.sidebar.ariaLabel": "Mis zonas de interés",
+  "notifications.zone.badge": "Zona de inter\u00e9s",
+  "notifications.zone.unknown": "Zona",
+  "notifications.actions.open_map": "Ver ubicaci\u00f3n en el mapa",
+  "navbar.notifications": "Notificaciones",
+  "navbar.notifications.unread": "{{count}} sin leer",
+  "map.actions.ariaLabel": "Acciones del mapa",
+  "map.actions.zones": "Crear zona de inter\u00e9s",
+  "map.actions.report": "Crear evento"
 }
