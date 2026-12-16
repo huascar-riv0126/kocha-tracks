@@ -23,8 +23,8 @@ export class App {
 
   private readonly router = inject(Router);
 
-  readonly isInProgress = signal(
-    this.isInProgressUrl(this.router.url)
+  readonly isStandalonePage = signal(
+    this.isStandaloneUrl(this.router.url)
   );
 
   constructor() {
@@ -37,18 +37,20 @@ export class App {
         takeUntilDestroyed()
       )
       .subscribe((event) => {
-        this.isInProgress.set(
-          this.isInProgressUrl(event.urlAfterRedirects)
+        this.isStandalonePage.set(
+          this.isStandaloneUrl(event.urlAfterRedirects)
         );
       });
   }
 
-  private isInProgressUrl(url: string): boolean {
+  private isStandaloneUrl(url: string): boolean {
     const pathname = url.split(/[?#]/)[0];
 
     return (
       pathname === '/en-construccion' ||
-      pathname === '/en-construccion/'
+      pathname === '/en-construccion/' ||
+      pathname === '/acceso-denegado' ||
+      pathname === '/acceso-denegado/'
     );
   }
 }
