@@ -1,7 +1,10 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoService } from '@jsverse/transloco';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Button } from '../../shared/button/button';
 import { ForumMessage } from './message-model';
+import { formatRelativeTime } from '../forum-time';
 
 @Component({
   selector: 'app-forum-message-card',
@@ -9,28 +12,26 @@ import { ForumMessage } from './message-model';
   imports: [TranslocoPipe, Button],
 })
 export class ForumMessageCard {
+  private readonly transloco = inject(TranslocoService);
+
   message = input.required<ForumMessage>();
+  readonly locale = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang() || 'es',
+  });
 
   readonly initial = computed(() => this.message().author.charAt(0).toUpperCase());
 
   readonly isModerator = computed(() => this.message().role === 'moderator');
   readonly isVerified  = computed(() => this.message().role === 'verified');
+  readonly body = computed(() => {
+    this.locale();
+    const message = this.message();
+    return message.bodyTranslationKey
+      ? this.transloco.translate(message.bodyTranslationKey)
+      : message.body;
+  });
 
   readonly timeAgo = computed(() => {
-    const posted  = this.message().postedAt;
-    const now     = new Date();
-    const diffMs  = now.getTime() - posted.getTime();
-    const diffMin = Math.floor(diffMs / 60_000);
-
-    if (diffMin < 60) {
-      return `Hace ${diffMin} min`;
-    }
-
-    const sameDay = now.toDateString() === posted.toDateString();
-    if (sameDay) {
-      return `Hace ${Math.floor(diffMs / 3_600_000)} h`;
-    }
-
-    return `Hace ${Math.floor(diffMs / 86_400_000)} d`;
+    return formatRelativeTime(this.message().postedAt, this.locale());
   });
 }
