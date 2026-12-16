@@ -32,7 +32,7 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": ["localhost", "*.netlify.app"]
+              "allowedHosts": ["localhost", "*.netlify.app", "*.onrender.com"]
             },
             "ssr": {
               "entry": "src/server.ts"

@@ -3,22 +3,23 @@ import { provideRouter } from '@angular/router';
 import { Navbar } from './navbar';
 import { getTranslocoTestingModule } from '@testutils/stubs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { currentUser, UserService } from '../../user/user-service';
+import { currentUser } from '../../user/user-service';
+import { AuthSessionService } from '../../core/auth/auth-session.service';
 
 
 describe('Navbar', () => {
   let component: Navbar;
   let fixture: ComponentFixture<Navbar>;
-  let userServiceMock: { logout: ReturnType<typeof vi.fn> };
+  let authSessionMock: { logout: ReturnType<typeof vi.fn>; user: typeof currentUser };
 
   beforeEach(async () => {
     currentUser.set(null);
-    userServiceMock = { logout: vi.fn() };
+    authSessionMock = { logout: vi.fn(), user: currentUser };
     await TestBed.configureTestingModule({
       imports: [Navbar, getTranslocoTestingModule()],
       providers: [
         provideRouter([]),
-        { provide: UserService, useValue: userServiceMock },
+        { provide: AuthSessionService, useValue: authSessionMock },
       ],
     }).compileComponents();
 
@@ -71,7 +72,7 @@ describe('Navbar', () => {
     expect(authContainer.textContent).not.toContain('navbar.sign.in');
   });
 
-  it('calls userService.logout when clicking the logout button', () => {
+  it('calls authSession.logout when clicking the logout button', () => {
     currentUser.set({ id: 1, username: 'EduardoQA', role: 'USER' });
     fixture.detectChanges();
 
@@ -84,7 +85,7 @@ describe('Navbar', () => {
     logoutButton.click();
     fixture.detectChanges();
 
-    expect(userServiceMock.logout).toHaveBeenCalledTimes(1);
+    expect(authSessionMock.logout).toHaveBeenCalledTimes(1);
   });
 
 });

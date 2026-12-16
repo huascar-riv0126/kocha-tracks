@@ -2,7 +2,7 @@ import { Component, computed, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { UserService, currentUser } from '../../user/user-service';
+import { AuthSessionService } from '../../core/auth/auth-session.service';
 
 export interface LoginCredentials {
   email: string;
@@ -22,7 +22,7 @@ export interface LoginCredentials {
 })
 export class Login {
   
-  private readonly userService = inject(UserService);
+  private readonly authSession = inject(AuthSessionService);
   private readonly router = inject(Router);
 
   readonly email = signal('');
@@ -109,16 +109,15 @@ export class Login {
     this.isLoading.set(true);
     this.loginError.set(null);
 
-    this.userService.loginUser(payload).subscribe({
-      next: (response) => {
-        currentUser.set(response); 
+    this.authSession.login(payload).subscribe({
+      next: () => {
         this.isLoading.set(false);
         this.showSuccessModal.set(true);
-        
+
         setTimeout(() => {
           this.showSuccessModal.set(false);
           this.router.navigate(['/']);
-        }, 1500); 
+        }, 1500);
       },
       error: () => {
         this.isLoading.set(false);
