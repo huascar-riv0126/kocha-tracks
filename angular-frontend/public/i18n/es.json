@@ -101,6 +101,7 @@
   "landing.hero.primary": "Explorar el Mapa",
   "landing.hero.secondary": "Conocer más",
   "landing.map.eyebrow": "Monitoreo en vivo",
+  "landing.map.title": "Mapa en tiempo real",
   "landing.features.eyebrow": "Características clave",
   "landing.features.title": "¿Por qué Kocha Tracks?",
   "landing.features.desc": "Construimos una herramienta cívica enfocada en la privacidad del usuario, la precisión de la información y el análisis de la movilidad urbana.",
@@ -247,7 +248,6 @@
   "auth.login.submit": "Iniciar sesión",
   "auth.login.noAccount": "¿No tienes una cuenta?",
   "auth.login.createAccount": "Crear cuenta",
-
   "inProgress.badge": "En construcción",
   "inProgress.title": "Estamos preparando este espacio",
   "inProgress.description": "Esta página o funcionalidad sigue en desarrollo. Estamos trabajando para que pronto puedas utilizarla.",
@@ -255,7 +255,6 @@
   "inProgress.back": "Volver atrás",
   "inProgress.note.title": "No necesitas hacer nada por ahora.",
   "inProgress.note.description": "Puedes seguir utilizando el resto de la aplicación con normalidad.",
-
   "forum.severity.label": "SEVERIDAD: ",
   "forum.severity.high": "ALTA",
   "forum.severity.medium": "MEDIA",
@@ -264,7 +263,6 @@
   "forum.status.finished": "FINALIZADO",
   "forum.status.confirmation": "CONFIRMACIÓN",
   "forum.comments.count": "comentarios",
-
   "forum.message.confirm": "Confirmar información",
   "forum.message.report": "Reportar",
   "forum.message.agree": "Ciudadanos coinciden",
@@ -291,7 +289,6 @@
   "notifications.filter.confirmations": "Confirmaciones",
   "notifications.filter.ended": "Finalizados",
   "notifications.actions.mark_all_read": "Marcar todas como leídas",
-
   "profile.info.title": "Información del perfil",
   "profile.editing.title": "Editando",
   "profile.editing.desc": "Presiona nuevamente para cancelar y deshabilitar la edicion.",
@@ -309,7 +306,6 @@
   "profile.notifications.endings.title": "Finalizaciones",
   "profile.notifications.endings.desc": "Reportes de paso totalmente libre tras un evento cerrado.",
   "profile.notifications.btn.save": "Guardar Preferencias",
-
   "report.title": "Reportar Nuevo Evento",
   "report.subtitle": "Ayuda a la comunidad informando sobre bloqueos o interrupciones viales que no hayan sido registrados. Tu reporte cívico nos beneficia a todos.",
   "report.field.title.label": "Título del evento",
