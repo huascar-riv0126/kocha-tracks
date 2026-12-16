@@ -24,6 +24,7 @@ export interface UserResponse {
   id: number;
   username: string;
   role: string;
+  avatarUrl?: string | null;
 }
 
 export interface DeleteResponse {
