@@ -1,3 +1,4 @@
+
 {
   "brand": "Kocha Tracks",
   "common.loading": "Cargando…",
@@ -100,7 +101,6 @@
   "landing.hero.primary": "Explorar el Mapa",
   "landing.hero.secondary": "Conocer más",
   "landing.map.eyebrow": "Monitoreo en vivo",
-  "landing.map.title": "Mapa en tiempo real",
   "landing.features.eyebrow": "Características clave",
   "landing.features.title": "¿Por qué Kocha Tracks?",
   "landing.features.desc": "Construimos una herramienta cívica enfocada en la privacidad del usuario, la precisión de la información y el análisis de la movilidad urbana.",
@@ -219,6 +219,7 @@
   "historyHelp.timezone": "Las horas se muestran en horario de Bolivia (UTC−4).",
   "eventHistoryPage.title": "Historial del evento",
   "eventHistoryPage.description": "Consulta cómo cambió el evento en el tiempo y revisa las fuentes relacionadas.",
+  "eventHistoryPage.share": "Compartir historial",
   "eventHistoryPage.backToMap": "Volver al mapa",
   "eventHistoryPage.openHistory": "Ver historial del evento",
   "eventHistoryPage.exampleNotice": "Datos de ejemplo: los cambios y las fuentes ilustran el funcionamiento del historial; no son reportes verificados.",
@@ -242,7 +243,6 @@
   "auth.login.password.hide": "Ocultar contraseña",
   "auth.login.error.email.required": "El correo electrónico es obligatorio.",
   "auth.login.error.email.invalid": "Ingresa un correo electrónico válido.",
-  "auth.login.error.password.required": "La contraseña es obligatoria.",
   "auth.login.forgotPassword": "¿Olvidaste tu contraseña?",
   "auth.login.submit": "Iniciar sesión",
   "auth.login.noAccount": "¿No tienes una cuenta?",

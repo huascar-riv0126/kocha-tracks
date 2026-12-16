@@ -1,3 +1,4 @@
+
 {
   "brand": "Kocha Tracks",
   "common.loading": "Loading…",
@@ -221,6 +222,7 @@
   "historyHelp.timezone": "Times are shown in Bolivia time (UTC−4).",
   "eventHistoryPage.title": "Event history",
   "eventHistoryPage.description": "See how the event changed over time and review its related sources.",
+  "eventHistoryPage.share": "Share history",
   "eventHistoryPage.backToMap": "Back to map",
   "eventHistoryPage.openHistory": "View event history",
   "eventHistoryPage.exampleNotice": "Example data: these changes and sources illustrate how history works; they are not verified reports.",
@@ -249,7 +251,6 @@
   "auth.login.submit": "Log in",
   "auth.login.noAccount": "Don't have an account?",
   "auth.login.createAccount": "Create account",
-
   "inProgress.badge": "Under construction",
   "inProgress.title": "We are preparing this space",
   "inProgress.description": "This page or feature is still under development. We are working to make it available soon.",
@@ -257,7 +258,6 @@
   "inProgress.back": "Go back",
   "inProgress.note.title": "You do not need to do anything for now.",
   "inProgress.note.description": "You can continue using the rest of the application normally.",
-
   "forum.severity.label": "SEVERITY: ",
   "forum.severity.high": "HIGH",
   "forum.severity.medium": "MEDIUM",
@@ -266,7 +266,6 @@
   "forum.status.finished": "FINISHED",
   "forum.status.confirmation": "CONFIRMATION",
   "forum.comments.count": "comments",
-
   "forum.message.confirm": "Confirm information",
   "forum.message.report": "Report",
   "forum.message.agree": "Citizens agree",
@@ -293,7 +292,6 @@
   "notifications.filter.confirmations": "Confirmations",
   "notifications.filter.ended": "Ended",
   "notifications.actions.mark_all_read": "Mark all as read",
-
   "profile.info.title": "Profile information",
   "profile.editing.title": "Editing",
   "profile.editing.desc": "Press again to cancel and disable editing.",
@@ -311,7 +309,6 @@
   "profile.notifications.endings.title": "Resolved events",
   "profile.notifications.endings.desc": "Reports of fully clear passage after an event has ended.",
   "profile.notifications.btn.save": "Save preferences",
-
   "report.title": "Report New Event",
   "report.subtitle": "Help the community by reporting road blockages or disruptions that have not been registered yet. Your civic report benefits everyone.",
   "report.field.title.label": "Event title",
@@ -351,3 +348,4 @@
   "zones.page.ariaLabel": "Zones of interest",
   "zones.sidebar.ariaLabel": "My areas of interest"
 }
+  
