@@ -10,6 +10,8 @@ import {
   USERS_API_URL,
   UserResponse,
   UserService,
+  restoreCurrentUser,
+  setCurrentUser,
 } from './user-service';
 
 describe('UH-37 UserService', () => {
@@ -35,6 +37,8 @@ describe('UH-37 UserService', () => {
     service = TestBed.inject(UserService);
     httpMock = TestBed.inject(HttpTestingController);
     currentUser.set(null);
+    window.localStorage.clear();
+    window.sessionStorage.clear();
   });
 
   afterEach(() => {
@@ -103,24 +107,38 @@ describe('UH-37 UserService', () => {
     await expect(result).resolves.toEqual({ deleted: true });
   });
 
-  it('logs in through the auth endpoint', async () => {
+  it('logs in through the auth endpoint and returns the JWT session', async () => {
     const credentials = { email: 'eduardo@example.com', password: 'password123' };
+    const loginResponse = {
+      token: 'signed.jwt.token',
+      tokenType: 'Bearer',
+      expiresIn: 3600,
+      user: mockResponse,
+    };
     const result = firstValueFrom(service.loginUser(credentials));
 
     const req = httpMock.expectOne(LOGIN_API_URL);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(credentials);
-    req.flush(mockResponse);
+    req.flush(loginResponse);
 
-    await expect(result).resolves.toEqual(mockResponse);
+    await expect(result).resolves.toEqual(loginResponse);
   });
 
   it('clears the current user on logout', () => {
-    currentUser.set(mockResponse);
+    setCurrentUser(mockResponse);
 
     service.logout();
 
     expect(currentUser()).toBeNull();
+    expect(window.localStorage.getItem('kocha-tracks.current-user')).toBeNull();
+  });
+
+  it('persists the logged-in user for refreshes and direct route loads', () => {
+    setCurrentUser(mockResponse);
+
+    expect(JSON.parse(window.localStorage.getItem('kocha-tracks.current-user') ?? 'null')).toEqual(mockResponse);
+    expect(restoreCurrentUser()).toEqual(mockResponse);
   });
 
   it('maps a 404 to a friendly ApiError', async () => {

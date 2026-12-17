@@ -20,6 +20,8 @@ export function toNotification(dto: UserNotificationResponseDto): AppNotificatio
     title: mapped.title,
     description: dto.content ?? '',
     read: dto.read,
+    ...(dto.eventId ? { eventId: dto.eventId } : {}),
+    ...(dto.zoneNames?.length ? { zoneNames: dto.zoneNames } : {}),
     ...(createdAt && !Number.isNaN(createdAt.getTime()) ? { createdAt } : {}),
   };
 }

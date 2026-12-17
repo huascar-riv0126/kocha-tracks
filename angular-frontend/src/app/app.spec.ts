@@ -1,13 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { getTranslocoTestingModule } from '@testutils/stubs';
+import { currentUser } from './user/user-service';
 
 describe('App', () => {
   beforeEach(async () => {
+    window.localStorage.clear();
+    currentUser.set(null);
     await TestBed.configureTestingModule({
       imports: [App, getTranslocoTestingModule()],
-      providers: [provideRouter([])],
+      providers: [provideRouter([{ path: '**', children: [] }])],
     }).compileComponents();
   });
 
@@ -23,5 +26,17 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('app-navbar')).toBeTruthy();
     expect(compiled.querySelector('app-footer')).toBeTruthy();
+  });
+
+  it('restores the stored user after the root view renders', async () => {
+    const user = { id: 7, username: 'route-user', role: 'USER' };
+    window.localStorage.setItem('kocha-tracks.current-user', JSON.stringify(user));
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(currentUser()).toEqual(user);
   });
 });

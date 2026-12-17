@@ -16,6 +16,7 @@ public interface UserNotificationRepository extends JpaRepository<UserNotificati
             select un from UserNotification un
             join fetch un.notification n
             join fetch n.eventHistory eh
+            join fetch eh.event
             where un.id.userId = :userId
             order by n.createdAt desc
             """)

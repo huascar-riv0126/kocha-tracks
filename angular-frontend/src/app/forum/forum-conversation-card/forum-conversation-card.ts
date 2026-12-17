@@ -1,6 +1,9 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoService } from '@jsverse/transloco';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ForumConversation, ForumSeverity, ForumStatus } from './conversation-model';
+import { formatRelativeTime } from '../forum-time';
 
 const SEVERITY_BADGE: Record<ForumSeverity, { classes: string; labelKey: string }> = {
   high:   { classes: 'bg-status-danger-100 text-status-danger-500',   labelKey: 'forum.severity.high' },
@@ -23,7 +26,19 @@ const BADGE_BASE =
   imports: [TranslocoPipe],
 })
 export class ForumConversationCard {
+  private readonly transloco = inject(TranslocoService);
+
   conversation = input.required<ForumConversation>();
+  readonly locale = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang() || 'es',
+  });
+  readonly title = computed(() => {
+    this.locale();
+    const conversation = this.conversation();
+    return conversation.titleTranslationKey
+      ? this.transloco.translate(conversation.titleTranslationKey)
+      : conversation.title;
+  });
 
   readonly severityConfig = computed(() => SEVERITY_BADGE[this.conversation().severity]);
   readonly statusConfig   = computed(() => STATUS_BADGE[this.conversation().status]);
@@ -32,20 +47,6 @@ export class ForumConversationCard {
   readonly statusBadgeClass   = computed(() => `${BADGE_BASE} ${this.statusConfig().classes}`);
 
   readonly timeAgo = computed(() => {
-    const created = this.conversation().createdAt;
-    const now = new Date();
-    const diffMs  = now.getTime() - created.getTime();
-    const diffMin = Math.floor(diffMs / 60_000);
-
-    if (diffMin < 60) {
-      return `Hace ${diffMin} min`;
-    }
-
-    const sameDay = now.toDateString() === created.toDateString();
-    if (sameDay) {
-      return `Hace ${Math.floor(diffMs / 3_600_000)} h`;
-    }
-
-    return `Hace ${Math.floor(diffMs / 86_400_000)} d`;
+    return formatRelativeTime(this.conversation().createdAt, this.locale());
   });
 }

@@ -102,7 +102,13 @@ DB_USERNAME=kocha
 DB_PASSWORD=kocha_local
 # Opcional: orígenes permitidos por CORS, separados por comas.
 CORS_ALLOWED_ORIGINS=http://localhost:4200,http://localhost:4000,https://kocha-tracks.netlify.app
+# Secreto de desarrollo para firmar JWT (mínimo 32 bytes). Sobrescribir en producción.
+JWT_SECRET=kocha-tracks-local-development-secret-key-change-me
+# Tiempo de expiración del JWT en milisegundos (1 hora por defecto).
+JWT_EXPIRATION_MS=3600000
 ```
+
+Si ya tenías un `.env` de antes, agrega `JWT_SECRET` (mínimo 32 bytes) y, si quieres, `JWT_EXPIRATION_MS`. El backend no arranca sin `JWT_SECRET`.
 
 Spring carga ese archivo mediante `spring.config.import=optional:file:.env[.properties]`, relativo al **directorio desde donde ejecutas Maven**. Por eso debes ejecutar el wrapper dentro de `springboot-backend`. Usa el formato `CLAVE=valor`, sin `export`; no hace falta cargarlo con `source`. Las variables exportadas en tu terminal tienen prioridad sobre el archivo: comprueba que no haya valores antiguos de `DB_URL`, `DB_USERNAME` o `DB_PASSWORD` antes de arrancar.
 
@@ -124,7 +130,7 @@ Abre `http://localhost:4200`. Algunas rutas para explorar son `/map`, `/fuentes`
 
 La URL base de la API se define en `angular-frontend/src/environments/environment.ts` (desarrollo: `http://localhost:8080`) y se sustituye por `environment.production.ts` (producción: `https://kocha-tracks.onrender.com`) durante `npm run build`. Para compilar con la configuración de desarrollo usa `npm run build:dev`. `npm start` ya sirve con esa configuración. El backend toma sus orígenes CORS de `cors.allowed-origins`, que puede sobreescribirse con la variable de entorno `CORS_ALLOWED_ORIGINS` (lista separada por comas); por defecto permite `4200`, `4000` y el dominio de Netlify, e incluye `PATCH`.
 
-**Estado actual de la integración:** el frontend consume la API real en eventos, detalle/historial, mapa, fuentes, reportes, zonas, notificaciones y foro. La URL base se centraliza por entorno y el backend expone CORS parametrizable con `PATCH` permitido. Los mocks quedan únicamente como fixtures de pruebas. La interfaz puede arrancar sin backend, pero los listados mostrarán el estado de error/red; para comprobar el flujo completo, levanta la API y haz login primero.
+**Estado actual de la integración:** el frontend consume la API real en eventos, detalle/historial, mapa, fuentes, reportes, zonas, notificaciones y foro. La URL base se centraliza por entorno y el backend expone CORS parametrizable con `PATCH` permitido. Los mocks quedan únicamente como fixtures de pruebas. El login devuelve un JWT firmado que el frontend guarda en `localStorage` con su fecha de expiración, restaura la sesión al recargar y lo adjunta como `Authorization: Bearer` en las peticiones a la API. La interfaz puede arrancar sin backend, pero los listados mostrarán el estado de error/red; para comprobar el flujo completo, levanta la API y haz login primero.
 
 ### 5. Comprobar el entorno
 
@@ -137,7 +143,7 @@ curl -I http://localhost:4200
 
 En una base recién creada, la API debe responder `200` con `[]`. El frontend debe responder `200` y mostrar la página en el navegador. Una respuesta `404` en la raíz `http://localhost:8080/` es normal: no hay un controlador para `/`.
 
-Para verificar la integración completa con el backend en marcha, comprueba estos endpoints (tras hacer `POST /api/v1/auth/login` y conservar la sesión si el endpoint lo requiere):
+Para verificar la integración completa con el backend en marcha, comprueba estos endpoints. El login devuelve `{ token, tokenType, expiresIn, user }`; los endpoints públicos siguen funcionando sin token y el frontend adjunta el JWT cuando existe una sesión:
 
 ```bash
 curl.exe -i -X POST http://localhost:8080/api/v1/auth/login -H "Content-Type: application/json" -d "{\"email\":\"<correo>\",\"password\":\"<contraseña>\"}"
@@ -290,6 +296,8 @@ El backend se despliega como un contenedor Docker en [Render](https://render.com
 * `DB_URL`: La URL JDBC de Supabase modificada.
 * `DB_USERNAME`: El usuario de Supabase con id del dominio (`postgres.[id]`).
 * `DB_PASSWORD`: La contraseña de tu base de datos en Supabase.
+* `JWT_SECRET`: Clave aleatoria de al menos 32 bytes para firmar los tokens JWT.
+* `JWT_EXPIRATION_MS`: Duración del token en milisegundos (opcional, por defecto `3600000`).
 
 > Si ya estas en el tablero de Trello, puedes usar los valores de *produccion* en la tarjeta que contiene las variables de entorno del backend.
 

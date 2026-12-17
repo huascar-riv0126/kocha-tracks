@@ -1,5 +1,5 @@
 
-import { Component, inject, signal } from '@angular/core';
+import { afterNextRender, Component, inject, signal } from '@angular/core';
 import {
   NavigationEnd,
   Router,
@@ -10,6 +10,7 @@ import { filter } from 'rxjs';
 
 import { Navbar } from './layout/navbar/navbar';
 import { Footer } from './layout/footer/footer';
+import { restoreCurrentUser, setCurrentUser } from './user/user-service';
 
 @Component({
   selector: 'app-root',
@@ -23,11 +24,18 @@ export class App {
 
   private readonly router = inject(Router);
 
-  readonly isInProgress = signal(
-    this.isInProgressUrl(this.router.url)
+  readonly isStandalonePage = signal(
+    this.isStandaloneUrl(this.router.url)
   );
 
   constructor() {
+    // Restore after client hydration to keep SSR/client HTML stable.
+    // Restoring earlier (during hydration) can cause a DOM mismatch and drop the session UI.
+    afterNextRender(() => {
+      const user = restoreCurrentUser();
+      if (user) setCurrentUser(user);
+    });
+
     this.router.events
       .pipe(
         filter(
@@ -37,18 +45,20 @@ export class App {
         takeUntilDestroyed()
       )
       .subscribe((event) => {
-        this.isInProgress.set(
-          this.isInProgressUrl(event.urlAfterRedirects)
+        this.isStandalonePage.set(
+          this.isStandaloneUrl(event.urlAfterRedirects)
         );
       });
   }
 
-  private isInProgressUrl(url: string): boolean {
+  private isStandaloneUrl(url: string): boolean {
     const pathname = url.split(/[?#]/)[0];
 
     return (
       pathname === '/en-construccion' ||
-      pathname === '/en-construccion/'
+      pathname === '/en-construccion/' ||
+      pathname === '/acceso-denegado' ||
+      pathname === '/acceso-denegado/'
     );
   }
 }

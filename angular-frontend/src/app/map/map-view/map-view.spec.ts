@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { COCHABAMBA_CENTER, COCHABAMBA_ZOOM, MapView, OSM_TILE_URL } from './map-view';
 import { EventService } from '../../event/event-service';
 import { EventMock } from '../../event/event-mock.model';
-import * as L from 'leaflet';
 import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const {
@@ -104,6 +103,7 @@ describe('MapView', () => {
       imports: [MapView, getTranslocoTestingModule()],
       providers: [
         { provide: Router, useValue: { navigate: vi.fn() } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
         {
           provide: EventService,
           useValue: {
@@ -118,7 +118,7 @@ describe('MapView', () => {
     fixture.detectChanges();
 
     // Espera a que termine el ngAfterViewInit asíncrono (import dinámico)
-    await vi.waitFor(() => expect(L.map).toHaveBeenCalled());
+    await vi.waitFor(() => expect(leafletApi.map).toHaveBeenCalled());
   });
 
   afterEach(() => {
@@ -139,20 +139,20 @@ describe('MapView', () => {
 
   it('should initialize the map centered on Cochabamba', () => {
     expect(mapMock.setView).toHaveBeenCalledWith(COCHABAMBA_CENTER, COCHABAMBA_ZOOM);
-    expect(L.tileLayer).toHaveBeenCalledWith(
+    expect(leafletApi.tileLayer).toHaveBeenCalledWith(
       OSM_TILE_URL,
       expect.objectContaining({ maxZoom: 19 }),
     );
   });
 
   it('should render one marker per event with the right color', () => {
-    expect(L.circleMarker).toHaveBeenCalledTimes(2);
-    expect(L.circleMarker).toHaveBeenNthCalledWith(
+    expect(leafletApi.circleMarker).toHaveBeenCalledTimes(2);
+    expect(leafletApi.circleMarker).toHaveBeenNthCalledWith(
       1,
       [-17.38, -66.15],
       expect.objectContaining({ fillColor: '#ef4444' }), // activo
     );
-    expect(L.circleMarker).toHaveBeenNthCalledWith(
+    expect(leafletApi.circleMarker).toHaveBeenNthCalledWith(
       2,
       [-17.39, -66.16],
       expect.objectContaining({ fillColor: '#22c55e' }), // otro estado
@@ -199,6 +199,13 @@ describe('MapView', () => {
       [-17.38, -66.15],
       expect.objectContaining({ radius: 1000 }),
     );
+  });
+
+  it('should tolerate an absent zones overlay input', async () => {
+    fixture.componentRef.setInput('zoneOverlays', undefined);
+    expect(() => fixture.detectChanges()).not.toThrow();
+    await fixture.whenStable();
+    expect(() => fixture.detectChanges()).not.toThrow();
   });
 
   it('should draw a closed polygon when there are 3 or more points', async () => {
@@ -308,7 +315,7 @@ describe('MapView - selección de ubicación (UH-55)', () => {
     component = fixture.componentInstance;
     Object.entries(inputs).forEach(([key, value]) => fixture.componentRef.setInput(key, value));
     fixture.detectChanges();
-    await vi.waitFor(() => expect(L.map).toHaveBeenCalled());
+    await vi.waitFor(() => expect(leafletApi.map).toHaveBeenCalled());
   };
 
   const clickMap = (lat: number, lng: number) => {
@@ -329,6 +336,7 @@ describe('MapView - selección de ubicación (UH-55)', () => {
       imports: [MapView, getTranslocoTestingModule()],
       providers: [
         { provide: Router, useValue: { navigate: vi.fn() } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
         {
           provide: EventService,
           useValue: {
@@ -345,17 +353,17 @@ describe('MapView - selección de ubicación (UH-55)', () => {
 
   it('should keep rendering event markers by default', async () => {
     await createMap();
-    expect(L.circleMarker).toHaveBeenCalledTimes(1);
+    expect(leafletApi.circleMarker).toHaveBeenCalledTimes(1);
   });
 
   it('should render event markers when the router sets showEvents to undefined (/map)', async () => {
     await createMap({ showEvents: undefined });
-    expect(L.circleMarker).toHaveBeenCalledTimes(1);
+    expect(leafletApi.circleMarker).toHaveBeenCalledTimes(1);
   });
 
   it('should not render event markers when showEvents is false', async () => {
     await createMap({ showEvents: false });
-    expect(L.circleMarker).not.toHaveBeenCalled();
+    expect(leafletApi.circleMarker).not.toHaveBeenCalled();
   });
 
   it('should not emit selected coordinates when selection is not used', async () => {
@@ -404,7 +412,7 @@ describe('MapView - selección de ubicación (UH-55)', () => {
 
   it('should draw, move and remove the selected location marker', async () => {
     await createMap({ showEvents: false, selectedLocation: [-17.4, -66.1] });
-    expect(L.circleMarker).toHaveBeenCalledWith(
+    expect(leafletApi.circleMarker).toHaveBeenCalledWith(
       [-17.4, -66.1],
       expect.objectContaining({ className: 'selected-location-marker' }),
     );

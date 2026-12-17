@@ -5,8 +5,10 @@ import {
   TranslocoService,
   TranslocoTestingModule,
 } from '@jsverse/transloco';
+import { NEVER } from 'rxjs';
 import { vi } from 'vitest';
 
+import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { Login } from './login';
 
 const es = {
@@ -72,6 +74,10 @@ describe('FIX-02 - Login UI/UX', () => {
       ],
       providers: [
         provideRouter([]),
+        {
+          provide: AuthSessionService,
+          useValue: { login: vi.fn(() => NEVER) },
+        },
       ],
     }).compileComponents();
 
