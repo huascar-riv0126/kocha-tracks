@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { API_ENDPOINTS } from '../core/api/api-endpoints';
 import { catchApiError } from '../core/api/api-error.model';
+import type { LoginResponse } from '../core/auth/auth.model';
 
 export const USERS_API_URL = `${environment.apiBaseUrl}${API_ENDPOINTS.users.root}`;
 export const LOGIN_API_URL = `${environment.apiBaseUrl}${API_ENDPOINTS.auth.login}`;
@@ -65,8 +66,8 @@ export class UserService {
     return this.http.delete<DeleteResponse>(`${this.apiUrl}/${id}`).pipe(catchApiError());
   }
 
-  loginUser(credentials: LoginRequest): Observable<UserResponse> {
-    return this.http.post<UserResponse>(this.loginUrl, credentials).pipe(catchApiError());
+  loginUser(credentials: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(this.loginUrl, credentials).pipe(catchApiError());
   }
 
   logout(): void {

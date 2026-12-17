@@ -3,16 +3,17 @@ import { provideRouter } from '@angular/router';
 import { Navbar } from './navbar';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { currentUser, UserService } from '../../user/user-service';
+import { currentUser } from '../../user/user-service';
+import { AuthSessionService } from '../../core/auth/auth-session.service';
 
 describe('Navbar', () => {
   let component: Navbar;
   let fixture: ComponentFixture<Navbar>;
-  let userServiceMock: { logout: ReturnType<typeof vi.fn> };
+  let authSessionMock: { logout: ReturnType<typeof vi.fn>; user: typeof currentUser };
 
   beforeEach(async () => {
     currentUser.set(null);
-    userServiceMock = { logout: vi.fn() };
+    authSessionMock = { logout: vi.fn(), user: currentUser };
     await TestBed.configureTestingModule({
       imports: [
         Navbar,
@@ -25,8 +26,8 @@ describe('Navbar', () => {
               'navbar.forum': 'Comunidad',
               'navbar.sources': 'Fuentes',
               'navbar.sign.out': 'Registrarse',
-              'navbar.sign.in': 'Iniciar Sesi贸n',
-              'navbar.logout': 'Cerrar sesi贸n',
+              'navbar.sign.in': 'Iniciar Sesi髇',
+              'navbar.logout': 'Cerrar sesi髇',
               'navbar.greeting': 'Hola, {{name}}',
               'navbar.notifications': 'Notificaciones',
               'navbar.profile': 'Perfil',
@@ -43,7 +44,7 @@ describe('Navbar', () => {
       ],
       providers: [
         provideRouter([]),
-        { provide: UserService, useValue: userServiceMock },
+        { provide: AuthSessionService, useValue: authSessionMock },
       ],
     }).compileComponents();
 
@@ -83,8 +84,8 @@ describe('Navbar', () => {
 
     const authContainer: HTMLElement = fixture.nativeElement.querySelector('.navbar-auth');
     expect(authContainer.textContent).toContain('Registrarse');
-    expect(authContainer.textContent).toContain('Iniciar Sesi贸n');
-    expect(authContainer.textContent).not.toContain('Cerrar sesi贸n');
+    expect(authContainer.textContent).toContain('Iniciar Sesi髇');
+    expect(authContainer.textContent).not.toContain('Cerrar sesi髇');
     expect(authContainer.querySelector('a[routerlink="/notificaciones"], a[href="/notificaciones"]')).toBeFalsy();
     expect(authContainer.querySelector('a[routerlink="/perfil"], a[href="/perfil"]')).toBeFalsy();
   });
@@ -97,11 +98,11 @@ describe('Navbar', () => {
     const img = authContainer.querySelector('img[alt="Avatar de usuario"]') as HTMLImageElement | null;
     expect(img).toBeTruthy();
     expect(img?.getAttribute('src')).toBe('https://example.com/avatar.png');
-    expect(authContainer.textContent).toContain('Cerrar sesi贸n');
+    expect(authContainer.textContent).toContain('Cerrar sesi髇');
   });
 
   it('shows 2 initials when authenticated user has no avatar and full name (nombre y apellido)', () => {
-    currentUser.set({ id: 2, username: 'Juan P茅rez', role: 'USER' });
+    currentUser.set({ id: 2, username: 'Juan P閞ez', role: 'USER' });
     fixture.detectChanges();
 
     const authContainer: HTMLElement = fixture.nativeElement.querySelector('.navbar-auth');
@@ -120,7 +121,7 @@ describe('Navbar', () => {
     expect(initialsEl?.textContent?.trim()).toBe('J');
   });
 
-  it('calls userService.logout when clicking the logout button', () => {
+  it('calls authSession.logout when clicking the logout button', () => {
     currentUser.set({ id: 1, username: 'EduardoQA', role: 'USER' });
     fixture.detectChanges();
 
@@ -133,6 +134,6 @@ describe('Navbar', () => {
     logoutButton.click();
     fixture.detectChanges();
 
-    expect(userServiceMock.logout).toHaveBeenCalledTimes(1);
+    expect(authSessionMock.logout).toHaveBeenCalledTimes(1);
   });
 });

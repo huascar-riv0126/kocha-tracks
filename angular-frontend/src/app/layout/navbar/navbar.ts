@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { BrandComponent } from '../../shared/brand/brand';
 import { LanguageToggle } from '../../shared/language-toggle/language-toggle';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { currentUser, UserService } from '../../user/user-service';
+import { AuthSessionService } from '../../core/auth/auth-session.service';
 
 @Component({
   imports: [
@@ -18,13 +18,12 @@ import { currentUser, UserService } from '../../user/user-service';
   styleUrl: './navbar.css',
 })
 export class Navbar {
-  readonly user = currentUser;
+  private readonly authSession = inject(AuthSessionService);
+  readonly user = this.authSession.user;
   avatarImageFailed = false;
 
-  constructor(private userService: UserService) {}
-
   logout(): void {
-    this.userService.logout();
+    this.authSession.logout();
   }
 
   getUserInitials(): string {
