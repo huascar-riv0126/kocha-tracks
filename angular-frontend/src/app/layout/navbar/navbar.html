@@ -54,9 +54,27 @@
 
 @if (user()) {
       <div class="flex items-center gap-4">
-        <span class="text-sm font-medium text-white">
-          {{ 'navbar.greeting' | transloco: { name: user()?.username } }}
-        </span>
+        <a
+          routerLink="/perfil"
+          routerLinkActive="active"
+          class="flex items-center"
+          [attr.aria-label]="'navbar.profile' | transloco"
+          data-testid="navbar-profile"
+        >
+          @if (user()?.avatarUrl && !avatarImageFailed) {
+            <img
+              [src]="user()?.avatarUrl"
+              [alt]="'navbar.avatarAlt' | transloco"
+              class="h-9 w-9 rounded-full object-cover border border-gray-300"
+              (error)="onAvatarImageError()"
+              (load)="onAvatarImageLoad()"
+            />
+          } @else {
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-800 border border-gray-300" [attr.aria-label]="'navbar.avatarAlt' | transloco">
+              {{ getUserInitials() }}
+            </span>
+          }
+        </a>
         <a
           routerLink="/notificaciones"
           routerLinkActive="active"

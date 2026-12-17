@@ -22,15 +22,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   styleUrl: './navbar.css',
 })
 export class Navbar implements DoCheck {
-  readonly user = currentUser;
   readonly unreadCount = signal(0);
+  avatarImageFailed = false;
 
   private readonly notificationService = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
   private monitoredUserId: number | null | undefined;
   private pollingSubscription?: Subscription;
-
   private readonly authSession = inject(AuthSessionService);
+  readonly user = this.authSession.user;
 
   constructor() {
     this.destroyRef.onDestroy(() => this.pollingSubscription?.unsubscribe());
@@ -69,5 +69,23 @@ export class Navbar implements DoCheck {
 
   logout(): void {
     this.authSession.logout();
+  }
+
+  getUserInitials(): string {
+    const username = this.user()?.username?.trim() ?? '';
+    if (!username) return '?';
+    const parts = username.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    return username[0].toUpperCase();
+  }
+
+  onAvatarImageError(): void {
+    this.avatarImageFailed = true;
+  }
+
+  onAvatarImageLoad(): void {
+    this.avatarImageFailed = false;
   }
 }
