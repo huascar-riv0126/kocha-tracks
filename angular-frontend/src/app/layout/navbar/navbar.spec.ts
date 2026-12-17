@@ -3,7 +3,8 @@ import { provideRouter } from '@angular/router';
 import { Navbar } from './navbar';
 import { getTranslocoTestingModule } from '@testutils/stubs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { currentUser, UserService } from '../../user/user-service';
+import { currentUser } from '../../user/user-service';
+import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { NotificationService } from '../../notifications/notification-service';
 import { of } from 'rxjs';
 
@@ -11,7 +12,7 @@ import { of } from 'rxjs';
 describe('Navbar', () => {
   let component: Navbar;
   let fixture: ComponentFixture<Navbar>;
-  let userServiceMock: { logout: ReturnType<typeof vi.fn> };
+  let authSessionMock: { logout: ReturnType<typeof vi.fn> };
   let notificationServiceMock: { getByUserId: ReturnType<typeof vi.fn> };
 
   afterEach(() => {
@@ -20,13 +21,13 @@ describe('Navbar', () => {
 
   beforeEach(async () => {
     currentUser.set(null);
-    userServiceMock = { logout: vi.fn() };
+    authSessionMock = { logout: vi.fn() };
     notificationServiceMock = { getByUserId: vi.fn().mockReturnValue(of([])) };
     await TestBed.configureTestingModule({
       imports: [Navbar, getTranslocoTestingModule()],
       providers: [
         provideRouter([]),
-        { provide: UserService, useValue: userServiceMock },
+        { provide: AuthSessionService, useValue: authSessionMock },
         { provide: NotificationService, useValue: notificationServiceMock },
       ],
     }).compileComponents();

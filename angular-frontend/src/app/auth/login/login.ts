@@ -2,7 +2,7 @@ import { Component, computed, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { UserService, setCurrentUser } from '../../user/user-service';
+import { AuthSessionService } from '../../core/auth/auth-session.service';
 
 export interface LoginCredentials {
   email: string;
@@ -109,9 +109,8 @@ export class Login {
     this.isLoading.set(true);
     this.loginError.set(null);
 
-    this.userService.loginUser(payload).subscribe({
-      next: (response) => {
-        setCurrentUser(response);
+    this.authSession.login(payload).subscribe({
+      next: () => {
         this.isLoading.set(false);
         this.showSuccessModal.set(true);
 

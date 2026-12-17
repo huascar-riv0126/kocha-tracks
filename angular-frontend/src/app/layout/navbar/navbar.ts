@@ -3,7 +3,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { BrandComponent } from '../../shared/brand/brand';
 import { LanguageToggle } from '../../shared/language-toggle/language-toggle';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { currentUser, UserService } from '../../user/user-service';
+import { currentUser } from '../../user/user-service';
+import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { NotificationService } from '../../notifications/notification-service';
 import { catchError, of, Subscription, switchMap, timer } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -29,7 +30,9 @@ export class Navbar implements DoCheck {
   private monitoredUserId: number | null | undefined;
   private pollingSubscription?: Subscription;
 
-  constructor(private userService: UserService) {
+  private readonly authSession = inject(AuthSessionService);
+
+  constructor() {
     this.destroyRef.onDestroy(() => this.pollingSubscription?.unsubscribe());
   }
 
