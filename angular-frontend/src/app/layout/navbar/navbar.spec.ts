@@ -96,7 +96,7 @@ describe('Navbar', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="navbar-unread-badge"]')?.textContent?.trim()).toBe('2');
   });
 
-  it('calls userService.logout when clicking the logout button', () => {
+  it('calls authSession.logout when clicking the logout button', () => {
     currentUser.set({ id: 1, username: 'EduardoQA', role: 'USER' });
     fixture.detectChanges();
 
@@ -109,7 +109,7 @@ describe('Navbar', () => {
     logoutButton.click();
     fixture.detectChanges();
 
-    expect(userServiceMock.logout).toHaveBeenCalledTimes(1);
+    expect(authSessionMock.logout).toHaveBeenCalledTimes(1);
   });
 
 });

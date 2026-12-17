@@ -65,6 +65,6 @@ export class Navbar implements DoCheck {
   }
 
   logout(): void {
-    this.userService.logout();
+    this.authSession.logout();
   }
 }

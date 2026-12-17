@@ -12,8 +12,10 @@ import { RecoverPassword } from './auth/recover-password/recover-password';
 import { SignUp } from './auth/sign-up/sign-up';
 import { ProfilePageComponent } from './user/profile-page/profile-page';
 import { ChangePassword } from './auth/change-password/change-password';
+import { ForumPage } from './forum/forum-page/forum-page';
 import { NotificationsPage } from './notifications/notifications-page/notifications-page';
 import { InProgress } from './status/in-progress/in-progress';
+import { Forbidden } from './status/forbidden/forbidden';
 import { ReportPage } from './event/report-page/report-page';
 
 export const routes: Routes = [
@@ -26,6 +28,7 @@ export const routes: Routes = [
   { path: 'register', component: SignUp },
   { path: 'perfil', component: ProfilePageComponent },
   { path: 'auth/cambiar-contrasena', component: ChangePassword },
+  { path: 'forum', component: ForumPage },
   { path: 'notificaciones', component: NotificationsPage },
   {
     path: 'evento/:eventId',
@@ -38,5 +41,6 @@ export const routes: Routes = [
   },
   { path: 'reportar', component: ReportPage },
   { path: 'en-construccion', component: InProgress },
+  { path: 'acceso-denegado', component: Forbidden },
   { path: '**', component: NotFound },
 ];

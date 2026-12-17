@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import { ForumMessageCard } from './forum-message-card';
 import { ForumMessage } from './message-model';
 import { setRequiredInputs } from '@testutils/set-required-inputs';
+import { TranslocoService } from '@jsverse/transloco';
 import { getTranslocoTestingModule } from '@testutils/stubs';
 
 const BASE: ForumMessage = {
@@ -25,7 +26,12 @@ describe('ForumMessageCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ForumMessageCard, getTranslocoTestingModule()],
+      imports: [
+        ForumMessageCard,
+        getTranslocoTestingModule({
+          en: { 'forum.mock.message.1.body': 'Confirmed. The road is closed.' },
+        }),
+      ],
     }).compileComponents();
   });
 
@@ -53,6 +59,15 @@ describe('ForumMessageCard', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('[data-testid="message-body"]')?.textContent?.trim())
       .toBe('La inundación sigue obstruyendo ambos carriles.');
+  });
+
+  it('should display translated text for a localized example message', () => {
+    const bodyTranslationKey = 'forum.mock.message.1.body';
+    TestBed.inject(TranslocoService).setActiveLang('en');
+    create({ bodyTranslationKey });
+
+    const body = fixture.nativeElement.querySelector('[data-testid="message-body"]') as HTMLElement;
+    expect(body.textContent?.trim()).toBe('Confirmed. The road is closed.');
   });
 
   it('debería mostrar el contador de ciudadanos que coinciden', () => {
@@ -107,13 +122,13 @@ describe('ForumMessageCard', () => {
 
   // ── Tiempo relativo ──────────────────────────────────────────────────────
 
-  it('debería mostrar "Hace X min" cuando han pasado menos de 60 minutos', () => {
+  it('debería mostrar el tiempo relativo localizado cuando han pasado menos de 60 minutos', () => {
     vi.useFakeTimers();
     const postedAt = new Date('2026-11-22T10:00:00');
     vi.setSystemTime(new Date('2026-11-22T10:30:00')); // 30 min después
     create({ postedAt });
     const subtitle = fixture.nativeElement.querySelector('[data-testid="role-subtitle"]') as HTMLElement;
-    expect(subtitle.textContent).toContain('Hace 30 min');
+    expect(subtitle.textContent).toContain('hace 30 minutos');
   });
 
   it('debería mostrar "Hace X h" cuando han pasado 60+ minutos en el mismo día', () => {
@@ -122,7 +137,7 @@ describe('ForumMessageCard', () => {
     vi.setSystemTime(new Date('2026-11-22T11:00:00')); // 3 h después, mismo día
     create({ postedAt });
     const subtitle = fixture.nativeElement.querySelector('[data-testid="role-subtitle"]') as HTMLElement;
-    expect(subtitle.textContent).toContain('Hace 3 h');
+    expect(subtitle.textContent).toContain('hace 3 horas');
   });
 
   it('debería mostrar "Hace X d" cuando el día cambia', () => {
@@ -131,6 +146,19 @@ describe('ForumMessageCard', () => {
     vi.setSystemTime(new Date('2026-11-22T10:00:00')); // 1 día después
     create({ postedAt });
     const subtitle = fixture.nativeElement.querySelector('[data-testid="role-subtitle"]') as HTMLElement;
-    expect(subtitle.textContent).toContain('Hace 1 d');
+    expect(subtitle.textContent).toContain('hace 1 día');
+  });
+
+  it('should update relative time when the active language changes', () => {
+    vi.useFakeTimers();
+    const postedAt = new Date('2026-11-22T10:00:00');
+    vi.setSystemTime(new Date('2026-11-22T10:30:00'));
+    create({ postedAt });
+
+    TestBed.inject(TranslocoService).setActiveLang('en');
+    fixture.detectChanges();
+
+    const subtitle = fixture.nativeElement.querySelector('[data-testid="role-subtitle"]') as HTMLElement;
+    expect(subtitle.textContent).toContain('30 minutes ago');
   });
 });

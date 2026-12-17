@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { getTranslocoTestingModule } from '@testutils/stubs';
 import { currentUser } from './user/user-service';
@@ -10,7 +10,7 @@ describe('App', () => {
     currentUser.set(null);
     await TestBed.configureTestingModule({
       imports: [App, getTranslocoTestingModule()],
-      providers: [provideRouter([])],
+      providers: [provideRouter([{ path: '**', children: [] }])],
     }).compileComponents();
   });
 

@@ -18,12 +18,15 @@
 
   <!-- Título -->
   <h3 class="text-sm font-bold leading-5 text-txt-primary line-clamp-2" data-testid="title">
-    {{ conversation().title }}
+    {{ title() }}
   </h3>
 
   <!-- Contador de comentarios -->
   <div class="flex items-center gap-1 text-xs text-txt-secondary" data-testid="comments">
     <img src="icons/chat_bubble.svg" alt="" class="size-3.5" aria-hidden="true" />
-    <span>{{ conversation().commentCount }} {{ 'forum.comments.count' | transloco }}</span>
+    <span>
+      {{ conversation().commentCount }}
+      {{ (conversation().commentCount === 1 ? 'forum.comments.singular' : 'forum.comments.plural') | transloco }}
+    </span>
   </div>
 </article>

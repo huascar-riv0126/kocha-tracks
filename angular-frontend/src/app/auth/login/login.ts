@@ -22,7 +22,7 @@ export interface LoginCredentials {
 })
 export class Login {
   
-  private readonly userService = inject(UserService);
+  private readonly authSession = inject(AuthSessionService);
   private readonly router = inject(Router);
 
   readonly email = signal('');
@@ -114,11 +114,11 @@ export class Login {
         setCurrentUser(response);
         this.isLoading.set(false);
         this.showSuccessModal.set(true);
-        
+
         setTimeout(() => {
           this.showSuccessModal.set(false);
           this.router.navigate(['/']);
-        }, 1500); 
+        }, 1500);
       },
       error: () => {
         this.isLoading.set(false);

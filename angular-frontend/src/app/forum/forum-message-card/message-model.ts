@@ -7,5 +7,6 @@ export interface ForumMessage {
   avatarUrl?: string;
   postedAt: Date;
   body: string;
+  bodyTranslationKey?: string;
   agreeCount: number;
 }

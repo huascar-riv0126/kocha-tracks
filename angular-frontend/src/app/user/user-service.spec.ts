@@ -107,16 +107,22 @@ describe('UH-37 UserService', () => {
     await expect(result).resolves.toEqual({ deleted: true });
   });
 
-  it('logs in through the auth endpoint', async () => {
+  it('logs in through the auth endpoint and returns the JWT session', async () => {
     const credentials = { email: 'eduardo@example.com', password: 'password123' };
+    const loginResponse = {
+      token: 'signed.jwt.token',
+      tokenType: 'Bearer',
+      expiresIn: 3600,
+      user: mockResponse,
+    };
     const result = firstValueFrom(service.loginUser(credentials));
 
     const req = httpMock.expectOne(LOGIN_API_URL);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(credentials);
-    req.flush(mockResponse);
+    req.flush(loginResponse);
 
-    await expect(result).resolves.toEqual(mockResponse);
+    await expect(result).resolves.toEqual(loginResponse);
   });
 
   it('clears the current user on logout', () => {

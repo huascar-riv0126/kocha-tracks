@@ -6,6 +6,11 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Server,
   },
   {
+    path: 'acceso-denegado',
+    renderMode: RenderMode.Server,
+    status: 403,
+  },
+  {
     path: '**',
     renderMode: RenderMode.Server,
     status: 404,
