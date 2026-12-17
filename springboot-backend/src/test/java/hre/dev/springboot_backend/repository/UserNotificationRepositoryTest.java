@@ -80,6 +80,8 @@ class UserNotificationRepositoryTest {
         assertThat(sql).contains("CIRCULAR");
         assertThat(sql).contains("RADIO");
         assertThat(sql).contains("radius_meters");
+        // Circular zone centers may be stored as JSON-like arrays, e.g. [lat, lon].
+        assertThat(sql).contains("REPLACE(REPLACE(z.center, '[', ''), ']', '')");
 
         // Verify Polygon spatial functions
         assertThat(sql).contains("ST_Covers");
@@ -117,5 +119,27 @@ class UserNotificationRepositoryTest {
         List<Long> userIds = queryRepository.findUserIdsWithActiveZonesContainingPoint(point);
 
         assertThat(userIds).isEmpty();
+    }
+
+    @Test
+    @DisplayName("findZoneNamesByUserIdAndPoint() scopes matching zone names to the notification user")
+    void testFindZoneNamesByUserIdAndPoint() {
+        Point point = geometryFactory.createPoint(new Coordinate(-66.1568, -17.3895));
+        when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+        when(query.getResultList()).thenReturn(List.of("Casa", "Trabajo"));
+
+        List<String> zoneNames = queryRepository.findZoneNamesByUserIdAndPoint(10L, point);
+
+        assertThat(zoneNames).containsExactly("Casa", "Trabajo");
+        ArgumentCaptor<String> sqlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(entityManager).createNativeQuery(sqlCaptor.capture());
+        assertThat(sqlCaptor.getValue()).contains("SELECT DISTINCT z.name")
+                .contains("z.user_id = :userId")
+                .contains("ST_DWithin")
+                .contains("ST_Covers")
+                .contains("REPLACE(REPLACE(z.center, '[', ''), ']', '')");
+        verify(query).setParameter("userId", 10L);
+        verify(query).setParameter("lon", -66.1568);
+        verify(query).setParameter("lat", -17.3895);
     }
 }

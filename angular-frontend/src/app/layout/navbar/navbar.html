@@ -57,11 +57,33 @@
         <span class="text-sm font-medium text-white">
           {{ 'navbar.greeting' | transloco: { name: user()?.username } }}
         </span>
+        <a
+          routerLink="/notificaciones"
+          routerLinkActive="active"
+          [attr.aria-label]="unreadCount() > 0 ? (('navbar.notifications' | transloco) + ': ' + ('navbar.notifications.unread' | transloco: { count: unreadCount() })) : ('navbar.notifications' | transloco)"
+          [title]="'navbar.notifications' | transloco"
+          class="relative inline-flex size-10 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          data-testid="navbar-notifications"
+        >
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+          </svg>
+          @if (unreadCount() > 0) {
+            <span class="absolute -right-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-status-danger-500 px-1 text-[10px] font-bold leading-none text-white" data-testid="navbar-unread-badge" aria-hidden="true">
+              {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+            </span>
+          }
+        </a>
         <button
           (click)="logout()"
-          class="rounded-md border border-status-danger-500 bg-transparent px-4 py-2 text-sm font-semibold text-status-danger-500 transition-colors duration-200 hover:bg-status-danger-500 hover:text-white"
+          [attr.aria-label]="'navbar.logout' | transloco"
+          [title]="'navbar.logout' | transloco"
+          class="inline-flex size-10 items-center justify-center rounded-md border border-status-danger-500 bg-transparent text-status-danger-500 transition-colors duration-200 hover:bg-status-danger-500 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-status-danger-500"
+          data-testid="navbar-logout"
         >
-          {{ "navbar.logout" | transloco }}
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 4H5v16h5m4-4 4-4-4-4m4 4H9" />
+          </svg>
         </button>
       </div>
     } @else {

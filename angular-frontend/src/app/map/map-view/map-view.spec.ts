@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { COCHABAMBA_CENTER, COCHABAMBA_ZOOM, MapView, OSM_TILE_URL } from './map-view';
 import { EventService } from '../../event/event-service';
@@ -103,6 +103,7 @@ describe('MapView', () => {
       imports: [MapView, getTranslocoTestingModule()],
       providers: [
         { provide: Router, useValue: { navigate: vi.fn() } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
         {
           provide: EventService,
           useValue: {
@@ -198,6 +199,13 @@ describe('MapView', () => {
       [-17.38, -66.15],
       expect.objectContaining({ radius: 1000 }),
     );
+  });
+
+  it('should tolerate an absent zones overlay input', async () => {
+    fixture.componentRef.setInput('zoneOverlays', undefined);
+    expect(() => fixture.detectChanges()).not.toThrow();
+    await fixture.whenStable();
+    expect(() => fixture.detectChanges()).not.toThrow();
   });
 
   it('should draw a closed polygon when there are 3 or more points', async () => {
@@ -328,6 +336,7 @@ describe('MapView - selección de ubicación (UH-55)', () => {
       imports: [MapView, getTranslocoTestingModule()],
       providers: [
         { provide: Router, useValue: { navigate: vi.fn() } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
         {
           provide: EventService,
           useValue: {

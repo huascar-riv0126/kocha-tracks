@@ -18,6 +18,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import hre.dev.springboot_backend.dto.UserNotificationResponseDTO;
+import hre.dev.springboot_backend.dto.PointDTO;
 import hre.dev.springboot_backend.service.UserNotificationService;
 
 @WebMvcTest(UserNotificationController.class)
@@ -36,13 +37,18 @@ class UserNotificationControllerTest extends ControllerTestSupport {
     void testGetAllNotifications() throws Exception {
         LocalDateTime createdAt = LocalDateTime.of(2026, 11, 1, 10, 0);
         when(service.getAllByUserId(1L)).thenReturn(List.of(
-                new UserNotificationResponseDTO(10L, "STATUS", "Cambio de estado", false, null, createdAt),
-                new UserNotificationResponseDTO(11L, "LOCATION", "Cambio de punto", true, createdAt, createdAt)));
+                new UserNotificationResponseDTO(10L, 20L, "Centro", new PointDTO(-17.4, -66.1), "STATUS", "Cambio de estado", false, null, createdAt, List.of("Casa")),
+                new UserNotificationResponseDTO(11L, 21L, "Norte", new PointDTO(-17.3, -66.2), "LOCATION", "Cambio de punto", true, createdAt, createdAt, List.of("Trabajo"))));
 
         mockMvc.perform(get(BASE_URL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].notificationId").value(10))
+                .andExpect(jsonPath("$[0].eventId").value(20))
+                .andExpect(jsonPath("$[0].location").value("Centro"))
+                .andExpect(jsonPath("$[0].point.lat").value(-17.4))
+                .andExpect(jsonPath("$[0].point.long").value(-66.1))
+                .andExpect(jsonPath("$[0].zoneNames[0]").value("Casa"))
                 .andExpect(jsonPath("$[0].change").value("STATUS"))
                 .andExpect(jsonPath("$[0].read").value(false))
                 .andExpect(jsonPath("$[1].notificationId").value(11))

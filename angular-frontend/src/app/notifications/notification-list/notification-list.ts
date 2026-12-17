@@ -97,7 +97,7 @@ function matchesFilter(
   }
 
   const searchableText = normalizeText(
-    [notification.title, notification.description, notification.zoneName ?? ''].join(' '),
+    [notification.title, notification.description, notification.zoneName ?? '', ...(notification.zoneNames ?? [])].join(' '),
   );
 
   return searchableText.includes(filter);

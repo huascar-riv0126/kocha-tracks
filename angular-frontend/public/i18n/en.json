@@ -369,5 +369,13 @@
   "map.popup.sources": "Sources:",
   "map.popup.currentState": "Current status:",
   "zones.page.ariaLabel": "Zones of interest",
-  "zones.sidebar.ariaLabel": "My areas of interest"
+  "zones.sidebar.ariaLabel": "My areas of interest",
+  "notifications.zone.badge": "Area of interest",
+  "notifications.zone.unknown": "Zone",
+  "notifications.actions.open_map": "View location on map",
+  "navbar.notifications": "Notifications",
+  "navbar.notifications.unread": "{{count}} unread",
+  "map.actions.ariaLabel": "Map actions",
+  "map.actions.zones": "Create area of interest",
+  "map.actions.report": "Create event"
 }
