@@ -17,7 +17,8 @@ import {
   type Type,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Router } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import type * as Leaflet from 'leaflet';
 import { apiErrorKey, ApiError, asApiError } from '../../core/api/api-error.model';
@@ -43,6 +44,8 @@ const ZONE_FILL_COLOR = '#f97316';
   imports: [
     CommonModule,
     SidebarReportsComponent,
+    RouterLink,
+    TranslocoPipe,
   ],
   templateUrl: './map-view.html',
   styleUrl: './map-view.css',
@@ -50,7 +53,9 @@ const ZONE_FILL_COLOR = '#f97316';
 export class MapView implements OnInit, AfterViewInit, OnDestroy {
   readonly mapId = input<string>('map');
   readonly embedded = input<boolean>(false);
-  readonly zoneOverlays = input<ZoneMapOverlay[]>([]);
+  readonly zoneOverlays = input<ZoneMapOverlay[], ZoneMapOverlay[] | null | undefined>([], {
+    transform: (overlays) => overlays ?? [],
+  });
   readonly zoneInteractive = input<boolean>(false);
   /**
    * Muestra los marcadores de eventos. Por defecto se mantienen como antes.
@@ -83,6 +88,7 @@ export class MapView implements OnInit, AfterViewInit, OnDestroy {
   private selectionClickEnabled = false;
 
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly eventService = inject(EventService);
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly applicationRef = inject(ApplicationRef);
@@ -97,6 +103,7 @@ export class MapView implements OnInit, AfterViewInit, OnDestroy {
   readonly eventsErrorKey = computed(() =>
     this.eventsError() ? apiErrorKey(this.eventsError()) : null,
   );
+  private pendingEventId: number | null = null;
 
   constructor() {
     effect(() => {
@@ -115,6 +122,13 @@ export class MapView implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.eventSubscription.add(
+      this.route.queryParamMap.subscribe((params) => {
+        const value = Number(params.get('eventId'));
+        this.pendingEventId = Number.isSafeInteger(value) && value > 0 ? value : null;
+        this.focusPendingEvent();
+      }),
+    );
     // El mapa embebido del formulario no necesita eventos y SSR no debe llamar a la API.
     if (!this.isBrowser || !this.showEvents()) return;
 
@@ -124,6 +138,7 @@ export class MapView implements OnInit, AfterViewInit, OnDestroy {
         next: (events) => {
           this.events.set(events);
           this.eventsLoading.set(false);
+          this.focusPendingEvent();
         },
         error: (error: unknown) => {
           this.eventsError.set(asApiError(error));
@@ -179,6 +194,7 @@ export class MapView implements OnInit, AfterViewInit, OnDestroy {
     map.invalidateSize();
     this.map = map;
     this.leaflet = L;
+    this.focusPendingEvent();
 
     window.setTimeout(() => map.invalidateSize(), 100);
     window.setTimeout(() => map.invalidateSize(), 500);
@@ -255,7 +271,7 @@ export class MapView implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  private renderZoneOverlays(overlays: ZoneMapOverlay[], interactive: boolean): void {
+  private renderZoneOverlays(overlays: ZoneMapOverlay[] | null | undefined, interactive: boolean): void {
     const L = this.leaflet;
     const map = this.map;
     if (!L || !map) return;
@@ -267,7 +283,8 @@ export class MapView implements OnInit, AfterViewInit, OnDestroy {
     }
     this.zoneLayer.clearLayers();
 
-    overlays.forEach((overlay) => {
+    (overlays ?? []).forEach((overlay) => {
+      if (!overlay) return;
       if (overlay.type === 'radio') {
         L.circle(overlay.center, {
           radius: overlay.radiusMeters,
@@ -279,21 +296,22 @@ export class MapView implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
-      if (overlay.points.length >= 3) {
-        L.polygon(overlay.points, {
+      const points = overlay.points ?? [];
+      if (points.length >= 3) {
+        L.polygon(points, {
           color: ZONE_COLOR,
           weight: 2,
           fillColor: ZONE_FILL_COLOR,
           fillOpacity: 0.18,
         }).addTo(this.zoneLayer!);
-      } else if (overlay.points.length === 2) {
-        L.polyline(overlay.points, {
+      } else if (points.length === 2) {
+        L.polyline(points, {
           color: ZONE_COLOR,
           weight: 2,
         }).addTo(this.zoneLayer!);
       }
 
-      overlay.points.forEach((point) => {
+      points.forEach((point) => {
         L.circleMarker(point, {
           radius: 5,
           color: '#ffffff',
@@ -305,8 +323,8 @@ export class MapView implements OnInit, AfterViewInit, OnDestroy {
         }).addTo(this.zoneLayer!);
       });
 
-      if (interactive && overlay.draft && overlay.points.length > 0) {
-        this.openUndoPopup(overlay.points[overlay.points.length - 1]);
+      if (interactive && overlay.draft && points.length > 0) {
+        this.openUndoPopup(points[points.length - 1]);
       }
     });
   }
@@ -398,6 +416,13 @@ export class MapView implements OnInit, AfterViewInit, OnDestroy {
         }, 300);
       }
     }
+  }
+
+  private focusPendingEvent(): void {
+    if (!this.pendingEventId || !this.map || !this.events()) return;
+    const event = this.events()!.find((item) => item.id === this.pendingEventId);
+    this.pendingEventId = null;
+    if (event) this.onSidebarEventSelect(event);
   }
 
   ngOnDestroy(): void {

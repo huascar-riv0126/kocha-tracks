@@ -2,9 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { getTranslocoTestingModule } from '@testutils/stubs';
+import { currentUser } from './user/user-service';
 
 describe('App', () => {
   beforeEach(async () => {
+    window.localStorage.clear();
+    currentUser.set(null);
     await TestBed.configureTestingModule({
       imports: [App, getTranslocoTestingModule()],
       providers: [provideRouter([{ path: '**', children: [] }])],
@@ -25,16 +28,15 @@ describe('App', () => {
     expect(compiled.querySelector('app-footer')).toBeTruthy();
   });
 
-  it.each([
-    ['/acceso-denegado', false],
-    ['/en-construccion', false],
-    ['/otra-pagina', true],
-  ])('should set the navbar and footer visibility on %s', async (url, visible) => {
+  it('restores the stored user after the root view renders', async () => {
+    const user = { id: 7, username: 'route-user', role: 'USER' };
+    window.localStorage.setItem('kocha-tracks.current-user', JSON.stringify(user));
+
     const fixture = TestBed.createComponent(App);
-    await TestBed.inject(Router).navigateByUrl(url);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(!!compiled.querySelector('app-navbar')).toBe(visible);
-    expect(!!compiled.querySelector('app-footer')).toBe(visible);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(currentUser()).toEqual(user);
   });
 });

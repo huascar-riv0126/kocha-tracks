@@ -32,7 +32,39 @@ export interface DeleteResponse {
   deleted: boolean;
 }
 
+const CURRENT_USER_STORAGE_KEY = 'kocha-tracks.current-user';
+
+export function restoreCurrentUser(): UserResponse | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    // localStorage is available again after hard reloads and direct URL requests.
+    // Migrate the earlier sessionStorage key once for users with an existing session.
+    const stored = window.localStorage.getItem(CURRENT_USER_STORAGE_KEY)
+      ?? window.sessionStorage.getItem(CURRENT_USER_STORAGE_KEY);
+    if (!stored) return null;
+    const user = JSON.parse(stored) as Partial<UserResponse>;
+    if (typeof user.id !== 'number' || typeof user.username !== 'string' || typeof user.role !== 'string') {
+      return null;
+    }
+    return user as UserResponse;
+  } catch {
+    return null;
+  }
+}
+
 export const currentUser = signal<UserResponse | null>(null);
+
+export function setCurrentUser(user: UserResponse | null): void {
+  currentUser.set(user);
+  if (typeof window === 'undefined') return;
+  try {
+    if (user) window.localStorage.setItem(CURRENT_USER_STORAGE_KEY, JSON.stringify(user));
+    else window.localStorage.removeItem(CURRENT_USER_STORAGE_KEY);
+    window.sessionStorage.removeItem(CURRENT_USER_STORAGE_KEY);
+  } catch {
+    // Keep the in-memory session usable when browser storage is unavailable.
+  }
+}
 
 @Injectable({
   providedIn: 'root',
@@ -71,6 +103,6 @@ export class UserService {
   }
 
   logout(): void {
-    currentUser.set(null);
+    setCurrentUser(null);
   }
 }

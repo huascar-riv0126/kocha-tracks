@@ -1,5 +1,13 @@
-<section class="map-page" [class.embedded]="embedded()" aria-label="Mapa base de Cochabamba">
+<section class="map-page relative" [class.embedded]="embedded()" aria-label="Mapa base de Cochabamba">
   @if (!embedded()) {
+  <nav class="absolute right-4 top-4 z-20 flex flex-wrap gap-2" [attr.aria-label]="'map.actions.ariaLabel' | transloco">
+    <a routerLink="/zonas-interes" class="rounded-lg border border-border-default bg-surface px-4 py-2 text-sm font-semibold text-link shadow-md hover:bg-section-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary">
+      {{ 'map.actions.zones' | transloco }}
+    </a>
+    <a routerLink="/reportar" class="rounded-lg bg-interactive-cta px-4 py-2 text-sm font-semibold text-white shadow-md hover:bg-interactive-cta-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-cta">
+      {{ 'map.actions.report' | transloco }}
+    </a>
+  </nav>
   <!-- HU-7: Panel lateral de reportes activos e históricos -->
   <aside class="sidebar-slot" aria-label="Panel lateral de reportes">
     <app-sidebar-reports

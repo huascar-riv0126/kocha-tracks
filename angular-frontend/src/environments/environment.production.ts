@@ -1,3 +1,3 @@
 export const environment = {
-  apiBaseUrl: 'https://kocha-tracks.onrender.com',
+  apiBaseUrl: 'https://kocha-tracks-1.onrender.com',
 };

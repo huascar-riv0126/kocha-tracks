@@ -67,6 +67,18 @@ describe('NotificationCard', () => {
     ).toBe(unreadNotification.description);
   });
 
+  it('shows every matching interest zone', async () => {
+    TestBed.resetTestingModule();
+    await setup({
+      ...unreadNotification,
+      eventId: 10,
+      zoneNames: ['Hogar de mis padres', 'Trabajo'],
+    });
+
+    expect(element().querySelector('[data-testid="notification-zone-badge"]')?.textContent)
+      .toContain('Hogar de mis padres, Trabajo');
+  });
+
   it('should use a red dot for a new event', () => {
     expect(typeDot().classList.contains('bg-status-danger-500')).toBe(true);
   });

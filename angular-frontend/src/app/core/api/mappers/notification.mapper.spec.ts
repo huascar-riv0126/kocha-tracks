@@ -35,4 +35,13 @@ describe('notification.mapper', () => {
     expect(result.type).toBe('event_update');
     expect(result.title).toBe('NUEVO_CODIGO');
   });
+
+  it('preserves the event ID for notification navigation', () => {
+    expect(toNotification({ ...base, eventId: 42 }).eventId).toBe(42);
+  });
+
+  it('maps all matching interest zone names', () => {
+    expect(toNotification({ ...base, zoneNames: ['Casa', 'Trabajo'] }).zoneNames)
+      .toEqual(['Casa', 'Trabajo']);
+  });
 });

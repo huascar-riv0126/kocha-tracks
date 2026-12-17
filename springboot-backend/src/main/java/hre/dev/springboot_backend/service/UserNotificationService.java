@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +35,13 @@ public class UserNotificationService {
     public List<UserNotificationResponseDTO> getAllByUserId(Long userId) {
         return repository.findAllByUserId(userId)
                 .stream()
-                .map(UserNotificationResponseDTO::mapToDTO)
+                .map(userNotification -> {
+                    Event event = userNotification.getNotification().getEventHistory().getEvent();
+                    List<String> zoneNames = repository.findZoneNamesByUserIdAndPoint(
+                            userId,
+                            event.getPoint());
+                    return UserNotificationResponseDTO.mapToDTO(userNotification, zoneNames);
+                })
                 .toList();
     }
 
@@ -76,7 +83,7 @@ public class UserNotificationService {
         }
 
         List<UserNotification> toCreate = new ArrayList<>();
-        for (Long userId : targetUserIds) {
+        for (Long userId : targetUserIds.stream().filter(Objects::nonNull).distinct().toList()) {
             UserNotificationId id = new UserNotificationId(userId, notification.getId());
             if (!repository.existsById(id)) {
                 User userRef = userRepository != null ? userRepository.getReferenceById(userId) : null;

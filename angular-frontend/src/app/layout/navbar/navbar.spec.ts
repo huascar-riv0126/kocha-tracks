@@ -5,15 +5,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { currentUser } from '../../user/user-service';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
+import { NotificationService } from '../../notifications/notification-service';
+import { of } from 'rxjs';
 
 describe('Navbar', () => {
   let component: Navbar;
   let fixture: ComponentFixture<Navbar>;
   let authSessionMock: { logout: ReturnType<typeof vi.fn>; user: typeof currentUser };
+  let notificationServiceMock: { getByUserId: ReturnType<typeof vi.fn> };
+
+  afterEach(() => {
+    currentUser.set(null);
+  });
 
   beforeEach(async () => {
     currentUser.set(null);
     authSessionMock = { logout: vi.fn(), user: currentUser };
+    notificationServiceMock = { getByUserId: vi.fn().mockReturnValue(of([])) };
+
     await TestBed.configureTestingModule({
       imports: [
         Navbar,
@@ -26,12 +35,13 @@ describe('Navbar', () => {
               'navbar.forum': 'Comunidad',
               'navbar.sources': 'Fuentes',
               'navbar.sign.out': 'Registrarse',
-              'navbar.sign.in': 'Iniciar Sesi髇',
-              'navbar.logout': 'Cerrar sesi髇',
+              'navbar.sign.in': 'Iniciar Sesi贸n',
+              'navbar.logout': 'Cerrar sesi贸n',
               'navbar.greeting': 'Hola, {{name}}',
               'navbar.notifications': 'Notificaciones',
               'navbar.profile': 'Perfil',
               'navbar.avatarAlt': 'Avatar de usuario',
+              'navbar.notifications.unread': '{{count}} sin leer',
             },
             en: {},
           },
@@ -45,15 +55,13 @@ describe('Navbar', () => {
       providers: [
         provideRouter([]),
         { provide: AuthSessionService, useValue: authSessionMock },
+        { provide: NotificationService, useValue: notificationServiceMock },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Navbar);
     component = fixture.componentInstance;
     await fixture.whenStable();
-    afterEach(() => {
-      currentUser.set(null);
-    });
   });
 
   it('should create', () => {
@@ -69,7 +77,7 @@ describe('Navbar', () => {
     expect(mapLink).toBeTruthy();
   });
 
-  it('should link Inicio to the landing root route', () => {
+  it('should link Inicio a la ruta ra铆z', () => {
     fixture.detectChanges();
     const links: HTMLAnchorElement[] = Array.from(
       fixture.nativeElement.querySelectorAll('.navbar-links a'),
@@ -84,10 +92,10 @@ describe('Navbar', () => {
 
     const authContainer: HTMLElement = fixture.nativeElement.querySelector('.navbar-auth');
     expect(authContainer.textContent).toContain('Registrarse');
-    expect(authContainer.textContent).toContain('Iniciar Sesi髇');
-    expect(authContainer.textContent).not.toContain('Cerrar sesi髇');
-    expect(authContainer.querySelector('a[routerlink="/notificaciones"], a[href="/notificaciones"]')).toBeFalsy();
-    expect(authContainer.querySelector('a[routerlink="/perfil"], a[href="/perfil"]')).toBeFalsy();
+    expect(authContainer.textContent).toContain('Iniciar Sesi贸n');
+    expect(authContainer.textContent).not.toContain('Cerrar sesi贸n');
+    expect(authContainer.querySelector('[data-testid="navbar-notifications"]')).toBeFalsy();
+    expect(authContainer.querySelector('[data-testid="navbar-profile"]')).toBeFalsy();
   });
 
   it('shows avatar image when authenticated user has avatarUrl (foto de perfil)', () => {
@@ -98,15 +106,17 @@ describe('Navbar', () => {
     const img = authContainer.querySelector('img[alt="Avatar de usuario"]') as HTMLImageElement | null;
     expect(img).toBeTruthy();
     expect(img?.getAttribute('src')).toBe('https://example.com/avatar.png');
-    expect(authContainer.textContent).toContain('Cerrar sesi髇');
+    expect(authContainer.querySelector('[data-testid="navbar-logout"]')).toBeTruthy();
+    expect(authContainer.querySelector('[data-testid="navbar-notifications"]')).toBeTruthy();
+    expect(authContainer.querySelector('[data-testid="navbar-profile"]')).toBeTruthy();
   });
 
   it('shows 2 initials when authenticated user has no avatar and full name (nombre y apellido)', () => {
-    currentUser.set({ id: 2, username: 'Juan P閞ez', role: 'USER' });
+    currentUser.set({ id: 2, username: 'Juan P茅rez', role: 'USER' });
     fixture.detectChanges();
 
     const authContainer: HTMLElement = fixture.nativeElement.querySelector('.navbar-auth');
-    const initialsEl = authContainer.querySelector('[aria-label="Avatar de usuario"]');
+    const initialsEl = authContainer.querySelector('[data-testid="navbar-profile"] [aria-label="Avatar de usuario"]');
     expect(initialsEl?.textContent?.trim()).toBe('JP');
     const img = authContainer.querySelector('img[alt="Avatar de usuario"]');
     expect(img).toBeFalsy();
@@ -117,7 +127,7 @@ describe('Navbar', () => {
     fixture.detectChanges();
 
     const authContainer: HTMLElement = fixture.nativeElement.querySelector('.navbar-auth');
-    const initialsEl = authContainer.querySelector('[aria-label="Avatar de usuario"]');
+    const initialsEl = authContainer.querySelector('[data-testid="navbar-profile"] [aria-label="Avatar de usuario"]');
     expect(initialsEl?.textContent?.trim()).toBe('J');
   });
 
@@ -125,13 +135,10 @@ describe('Navbar', () => {
     currentUser.set({ id: 1, username: 'EduardoQA', role: 'USER' });
     fixture.detectChanges();
 
-    const buttons = Array.from(
-      fixture.nativeElement.querySelectorAll('.navbar-auth button'),
-    ) as HTMLButtonElement[];
-    const logoutButton = buttons[buttons.length - 1];
+    const logoutButton = fixture.nativeElement.querySelector('[data-testid="navbar-logout"]') as HTMLButtonElement | null;
     expect(logoutButton).toBeTruthy();
 
-    logoutButton.click();
+    logoutButton?.click();
     fixture.detectChanges();
 
     expect(authSessionMock.logout).toHaveBeenCalledTimes(1);
