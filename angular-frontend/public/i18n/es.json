@@ -1,3 +1,4 @@
+
 {
   "brand": "Kocha Tracks",
   "common.loading": "Cargando…",
@@ -219,6 +220,7 @@
   "historyHelp.timezone": "Las horas se muestran en horario de Bolivia (UTC−4).",
   "eventHistoryPage.title": "Historial del evento",
   "eventHistoryPage.description": "Consulta cómo cambió el evento en el tiempo y revisa las fuentes relacionadas.",
+  "eventHistoryPage.share": "Compartir historial",
   "eventHistoryPage.backToMap": "Volver al mapa",
   "eventHistoryPage.openHistory": "Ver historial del evento",
   "eventHistoryPage.exampleNotice": "Datos de ejemplo: los cambios y las fuentes ilustran el funcionamiento del historial; no son reportes verificados.",
@@ -242,12 +244,10 @@
   "auth.login.password.hide": "Ocultar contraseña",
   "auth.login.error.email.required": "El correo electrónico es obligatorio.",
   "auth.login.error.email.invalid": "Ingresa un correo electrónico válido.",
-  "auth.login.error.password.required": "La contraseña es obligatoria.",
   "auth.login.forgotPassword": "¿Olvidaste tu contraseña?",
   "auth.login.submit": "Iniciar sesión",
   "auth.login.noAccount": "¿No tienes una cuenta?",
   "auth.login.createAccount": "Crear cuenta",
-
   "inProgress.badge": "En construcción",
   "inProgress.title": "Estamos preparando este espacio",
   "inProgress.description": "Esta página o funcionalidad sigue en desarrollo. Estamos trabajando para que pronto puedas utilizarla.",
@@ -255,7 +255,6 @@
   "inProgress.back": "Volver atrás",
   "inProgress.note.title": "No necesitas hacer nada por ahora.",
   "inProgress.note.description": "Puedes seguir utilizando el resto de la aplicación con normalidad.",
-
   "forum.severity.label": "SEVERIDAD: ",
   "forum.severity.high": "ALTA",
   "forum.severity.medium": "MEDIA",
@@ -263,6 +262,7 @@
   "forum.status.active": "ACTIVO",
   "forum.status.finished": "FINALIZADO",
   "forum.status.confirmation": "CONFIRMACIÓN",
+  "forum.comments.count": "comentarios",
   "forum.comments.singular": "comentario",
   "forum.comments.plural": "comentarios",
 
@@ -313,7 +313,6 @@
   "notifications.filter.confirmations": "Confirmaciones",
   "notifications.filter.ended": "Finalizados",
   "notifications.actions.mark_all_read": "Marcar todas como leídas",
-
   "profile.info.title": "Información del perfil",
   "profile.editing.title": "Editando",
   "profile.editing.desc": "Presiona nuevamente para cancelar y deshabilitar la edicion.",
@@ -331,7 +330,6 @@
   "profile.notifications.endings.title": "Finalizaciones",
   "profile.notifications.endings.desc": "Reportes de paso totalmente libre tras un evento cerrado.",
   "profile.notifications.btn.save": "Guardar Preferencias",
-
   "report.title": "Reportar Nuevo Evento",
   "report.subtitle": "Ayuda a la comunidad informando sobre bloqueos o interrupciones viales que no hayan sido registrados. Tu reporte cívico nos beneficia a todos.",
   "report.field.title.label": "Título del evento",
